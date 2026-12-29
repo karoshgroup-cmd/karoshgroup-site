@@ -41,7 +41,7 @@ KS.typeColor = n => KS.TYC.find(x => x[0].test(n || ''))?.[1];
 /* ڕەنگەکانی وەشانی 1.3.0 دەگۆڕدرێن بۆ ڕەنگە تەواوەکان، تەنیا ئەگەر کەسەکە خۆی نەیگۆڕیبن */
 const OLDC = { '#a3202f': '#ba384b', '#7b7f87': '#999999', '#5d9b1f': '#6fb73e', '#7d3a24': '#9d5631' };
 KS.recolor = () => { if (KS.S().v132 || !KS.db.map.has('settings')) return; KS.db.tx(() => { KS.db.save(all('shootType').filter(y => OLDC[y.color] === KS.typeColor(y.name) && OLDC[y.color]).map(y => ({ ...y, color: OLDC[y.color] }))); KS.setS({ v132: 1 }); }); KS.db.undo = []; };
-KS.upgrade = () => { up13(); KS.recolor(); up151(); up152(); };
+KS.upgrade = () => { up13(); KS.recolor(); up151(); up152(); up153(); };
 /* وەشانی 1.5.1: لیستەکانی نرخی لایت بلوو، و ئەو فرۆشانەی کە لەوێ هێشتا پسوولەیان بۆ نەکرابوو */
 const LBPL = [['baby shower', /baby ?shower/i], ['family + kids', /famil|kids/i], ['gradution', /grad/i], ['Newborns', /new ?born/i], ['print', null], ['reklam+Event services', /reklam|event/i], ['wedding', /wedding/i]];
 const SAMPLE = [500000, 1200000, 75000, 100000, 200000, 60000, 75000];
@@ -61,6 +61,10 @@ const LBPR = {
   wedding: [['album 30x45', 15], ['album 30x60', 21], ['album 40x60', 29], ['super hafla', 145], ['Wedding photography: gold package', 1160], ['Wedding photography: bronze package', 300], ['Wedding photography: selver package', 560], ['clip', 145], ['vip clip', 200], ['jampo wedding', 10], ['vedio', 145], ['discount', 0], ['soft+edit', 9], ['album+clip+photo+vedio', 600]] };
 const up152 = () => { if (KS.S().v152 || !KS.S().v151) return; const nm = s => KS.norm(s).replace(/\s/g, ''); KS.db.tx(() => {
   Object.entries(LBPR).forEach(([n, L]) => { const p = all('priceList').find(x => nm(x.name) === nm(n)); if (p && !(p.products || []).length) KS.db.save({ ...p, products: L.map(([name, x]) => ({ cat: '', name, price: x * 1000 })) }); }); KS.setS({ v152: 1 }); }); KS.db.undo = []; };
+/* وەشانی 1.5.3: کاڵاکانی family + kids. ئەوەی کەسەکە خۆی داینابێت دەمێنێتەوە، تەنیا ناوە نەبووەکان زیاد دەکرێن */
+const LBFK = [['soft', 7], ['6 jampo offer', 50], ['10 jampo offer', 95], ['12 jampo offer vip', 155], ['jampo+print', 10], ['hama shexane offer', 20, { code: 'h', desc: '3 jmapo', size: '15x20' }], ['discount', 0], ['soft + edit', 9], ['mhamalat', 5], ['estensax', 0], ['dicor balon', 15], ['dicor vip', 50], ['dicor standard', 25], ['xanda ali', 25, { code: 'xanda ali', desc: '3 jampo' }], ['karosh offere', 5]];
+const up153 = () => { if (KS.S().v153 || !KS.S().v152) return; const nm = s => KS.norm(s).replace(/\s/g, ''); KS.db.tx(() => {
+  const p = all('priceList').find(x => nm(x.name) === nm('family + kids')), old = p?.products || []; if (p) KS.db.save({ ...p, products: [...old, ...LBFK.filter(([n]) => !old.some(x => nm(x.name) === nm(n))).map(([name, x, o]) => ({ cat: '', name, price: x * 1000, ...o }))] }); KS.setS({ v153: 1 }); }); KS.db.undo = []; };
 const up13 = () => { const s = KS.S(); if (s.v13 || !KS.db.map.has('settings')) return; KS.db.tx(() => { const L = all('layout'), x = { v13: 1, weekStart: 1, clock: 12, dateFmt: 'mdy' }; if (s.fy === 1 && all('sale').some(r => r.imp)) x.fy = 7; if (L.length) x.lay = KS.db.save({ ...DLAY(), id: 'layout-columns' }).id; KS.db.save(all('shootType').map(y => ({ ...y, color: KS.typeColor(y.name) || y.color })).filter(y => y.color !== get(y.id).color)); KS.db.save(all('sale').filter(r => r.imp && (r.items || []).some(i => i.order === 'ordered')).map(r => ({ ...r, items: r.items.map(i => i.order === 'ordered' ? { ...i, order: 'todo' } : i) }))); KS.setS(x); }); KS.db.undo = []; };
 
 /* ---------- ڕۆژژمێر ---------- */
