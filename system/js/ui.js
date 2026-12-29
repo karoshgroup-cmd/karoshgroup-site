@@ -55,6 +55,8 @@ UI.field = (f, rec, ctx) => {
     case 'img': return wrap(h('div.unit', KS.safeImg(v) && h('img.thumb', { src: v, alt: f.l }), h('button.btn', { type: 'button', id, onclick: async () => { const [x] = await UI.pickImgs(false, f.k === 'logo' || f.k === 'photo' ? 600 : 1100); if (x) re(x); } }, v ? _t('گۆڕینی وێنە') : _t('هەڵبژاردنی وێنە')), v && UI.ib('del', _t('سڕینەوەی وێنە'), () => re(''))));
     case 'imgs': return wrap(h('div.chips', (v || []).map((x, i) => h('span.pic', h('img.thumb', { src: KS.safeImg(x), alt: _t('وێنە ') + (i + 1) }), UI.ib('x', _t('لابردن'), () => re(v.filter((_, j) => j !== i))))), btn(_t('وێنە'), async () => { const a = await UI.pickImgs(true, 900); if (a.length) re([...(v || []), ...a]); }, 'mini', 'plus')));
     case 'list': { const L = v || [], mv = (i, d) => { const a = L.slice(); [a[i], a[i + d]] = [a[i + d], a[i]]; re(a); }; return wrap(h('div.rep', L.map((r, i) => { const c = { ...ctx, t: f.k === 'people' ? 'shoot' : ctx.t, root: ctx.root || rec }; return h('div.repi', h('div.fgrid', f.sub.filter(s => !s.show || s.show(r)).map(s => UI.field(s, r, c))), h('div.repb', i > 0 && UI.ib('up', _t('بۆ سەرەوە'), () => mv(i, -1)), i < L.length - 1 && UI.ib('down', _t('بۆ خوارەوە'), () => mv(i, 1)), UI.ib('del', _t('سڕینەوە'), () => re(L.filter((_, j) => j !== i))))); }), btn(f.add || _t('زیادکردن'), () => { const x = {}; f.sub.forEach(s => { if (s.def !== undefined) x[s.k] = typeof s.def === 'function' ? s.def() : s.def; }); re([...L, x]); }, 'mini', 'plus'))); }
+    /* ژمارەی مۆبایل: +964 خۆی لە پێشەوە دادەنرێت، و ئەگەر بەتەنیا مایەوە پاشەکەوت ناکرێت */
+    case 'tel': return wrap(h('input', { id, type: 'tel', dir: 'ltr', value: v || (f.pre ? '+964' : ''), placeholder: f.ph || '', oninput: e => set(KS.tel(e.target.value)), onfocus: e => { const x = e.target; if (!x.value) x.value = '+964'; if (x.value === '+964') { x.setSelectionRange(4, 4); setTimeout(() => { if (x.value === '+964') x.setSelectionRange(4, 4); }); } }, onclick: e => { if (e.target.value === '+964') e.target.setSelectionRange(4, 4); }, onblur: e => { if (!KS.tel(e.target.value)) e.target.value = f.pre ? '+964' : ''; }, onchange: e => { e.target.value = KS.tel(e.target.value) || (f.pre ? '+964' : ''); f.onset?.(e); } }));
     default: { const ty = { email: 'email', tel: 'tel', url: 'url' }[f.f] || 'text'; return wrap(h('input', { id, type: ty, dir: ty === 'text' ? 'auto' : 'ltr', value: v || '', placeholder: f.ph || '', oninput: e => set(e.target.value), onchange: f.onset || null })); }
   }
 };
@@ -77,6 +79,7 @@ UI.form = (t, rec, o = {}) => {
 UI.newC = async x => { const r = await KS.views.newContact(x); return r; };
 UI.store = r => {
   const wx = r._wf, noSt = r._st; delete r._wf; delete r._bad; delete r._st;
+  if (r.t === 'payment' && !r.id && !r.time && r.date === KS.D.today()) r.time = KS.D.now();
   const old = r.id && get(r.id); if (['shoot', 'quote', 'purchase'].includes(r.t) && !r.ref) r.ref = KS.nextNo(r.t === 'purchase' ? 'buy' : r.t);
   if (r.def) all(r.t).filter(x => x.def && x.id !== r.id && (r.t !== 'workflow' || x.base === r.base)).forEach(x => KS.db.save({ ...x, def: false }));
   if (r.t === 'task') r.doneAt = r.done ? r.doneAt || D.today() : '';
