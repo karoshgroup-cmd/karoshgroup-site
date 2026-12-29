@@ -185,7 +185,7 @@ const cq = (id, t, name, f, extra) => ({ id, on: t, name, fn: f, ...extra }), in
 const ok = r => r.status === 'conf' || r.status === 'done', unap = r => (KS.rel('appointment', r.t).get(r.id) || []).some(a => !a.conf && a.date >= D.today());
 const ann = (r, n) => { if (!ok(r) || !r.date || !KS.yearly(get(r.shootType))) return false; const m = D.addM(D.today().slice(0, 8) + '01', n); return r.date.slice(5, 7) === m.slice(5, 7) && r.date.slice(0, 4) < m.slice(0, 4); };
 const item = k => r => (r.items || []).some(i => i.order === k);
-const per = (p, t, d) => [['tm', _t('ئەم مانگە')], ['lm', _t('مانگی ڕابردوو')], ['tq', _t('ئەم چارەکە ساڵە')], ['lq', _t('چارەکە ساڵی ڕابردوو')], ['ty', _t('ئەم ساڵە')], ['ly', _t('ساڵی ڕابردوو')], ['tfq', _t('ئەم چارەکە داراییە')], ['lfq', _t('چارەکی دارایی ڕابردوو')], ['fy', _t('ئەم ساڵە داراییە')], ['lfy', _t('ساڵی دارایی ڕابردوو')]].map(([k, l]) => cq(p + '-' + k, t, l, r => inR(d(r), k)));
+const per = (p, t, d) => [['td', _t('ئەمڕۆ')], ['yd', _t('دوێنێ')], ['tm', _t('ئەم مانگە')], ['lm', _t('مانگی ڕابردوو')], ['tq', _t('ئەم چارەکە ساڵە')], ['lq', _t('چارەکە ساڵی ڕابردوو')], ['ty', _t('ئەم ساڵە')], ['ly', _t('ساڵی ڕابردوو')], ['tfq', _t('ئەم چارەکە داراییە')], ['lfq', _t('چارەکی دارایی ڕابردوو')], ['fy', _t('ئەم ساڵە داراییە')], ['lfy', _t('ساڵی دارایی ڕابردوو')]].map(([k, l]) => cq(p + '-' + k, t, l, k === 'td' ? r => d(r) === D.today() : k === 'yd' ? r => d(r) === D.add(D.today(), -1) : r => inR(d(r), k)));
 KS.stale = r => r.status === 'enq' && !!r.date && r.date < D.today();
 KS.owed = r => KS.due(r) > 0 && KS.saleTotal(r) > 0;
 /* ساڵیاد تەنیا بۆ ئەو جۆرانەیە کە ساڵانە یاد دەکرێنەوە، وەک زەماوەند */
