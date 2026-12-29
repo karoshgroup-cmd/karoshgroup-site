@@ -1,0 +1,196 @@
+/* یاساکانی کار: حیساب، پسوولە، قیست، کارڕەوت، نامە، تێکگیرانی کات، گەڕان */
+'use strict';
+(() => {
+const D = KS.D, get = id => KS.db.get(id), all = t => KS.db.all(t), sum = (a, f) => a.reduce((s, x) => s + (+f(x) || 0), 0);
+KS.sum = sum;
+/* ---------- حیسابی بڕگە و کۆ ---------- */
+KS.totals = r => {
+  const S = KS.S(), k = 1 - (+r.disc || 0) / 100; let gross = 0, tax = 0, cost = 0;
+  (r.items || []).forEach(i => { const line = (+i.qty || 0) * (+i.price || 0), n = line * k, rt = S.taxOn ? (+i.tax || 0) / 100 : 0; gross += line; cost += (+i.qty || 0) * (+i.cost || 0); tax += S.taxIncl ? n - n / (1 + rt) : n * rt; });
+  gross = KS.round(gross); tax = KS.round(tax); const disc = KS.round(gross * (1 - k)); const total = KS.round(gross - disc + (S.taxIncl ? 0 : tax));
+  return { gross, disc, tax, total, net: KS.round(total - tax), cost: KS.round(cost), profit: KS.round(total - tax - cost) };
+};
+/* پارەدانەکان بەپێی پسوولە کۆ دەکرێنەوە، و لەگەڵ هەر گۆڕانێک نوێ دەبنەوە */
+let idx = null; const reindex = () => { idx = { s: {}, p: {}, v: {} }; all('payment').forEach(p => { if (p.sale) (idx.s[p.sale] ??= []).push(p); if (p.purchase) (idx.p[p.purchase] ??= []).push(p); if (p.voucher && p.method === 'voucher') idx.v[p.voucher] = (idx.v[p.voucher] || 0) + (+p.amount || 0); }); return idx; };
+KS.db.subs.add(() => { idx = null; evc = null; });
+const ix = () => idx || reindex();
+KS.payments = r => ((r.t === 'sale' ? ix().s : ix().p)[r.id] || []).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+/* لە فرۆشدا هاتوو زیاد دەکات و ڕۆیشتوو (گەڕاندنەوە) کەم دەکات */
+KS.paid = r => KS.round(sum(KS.payments(r), p => r.t === 'sale' ? (p.dir === 'out' ? -p.amount : +p.amount) : (p.dir === 'in' ? -p.amount : +p.amount)));
+KS.saleTotal = r => KS.totals(r).total;
+KS.due = r => KS.round((r.t === 'sale' ? KS.totals(r).total : +r.amount || 0) - KS.paid(r));
+KS.shootDate = r => get(r.shoot)?.date || '';
+KS.stepDate = (st, r) => { if (st.due === 'date') return st.date || r.invDate || r.date; const base = st.due === 'inv' ? (r.invDate || D.today()) : KS.shootDate(r) || r.invDate || D.today(), n = (+st.n || 0) * (st.due === 'before' ? -1 : 1); return st.unit === 'm' ? D.addM(base, n) : D.add(base, n * (st.unit === 'w' ? 7 : 1)); };
+KS.instalments = r => {
+  const total = KS.saleTotal(r); let left = total, paid = KS.paid(r);
+  const st = r.sched?.length ? r.sched : [{ due: 'inv', n: KS.S().invDays, unit: 'd', kind: 'rem', value: 100 }];
+  const out = st.map(s => { let a = s.kind === 'fix' ? +s.value || 0 : s.kind === 'tot' ? total * (+s.value || 0) / 100 : left * (+s.value || 0) / 100; a = KS.round(total >= 0 ? Math.min(a, left) : Math.max(a, left)); left = KS.round(left - a); return { date: KS.stepDate(s, r), amount: a }; });
+  if (Math.abs(left) > .004) out.push({ date: out[out.length - 1].date, amount: left, extra: 1 });
+  out.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  out.forEach(o => { const p = total >= 0 ? Math.min(Math.max(paid, 0), o.amount) : Math.max(Math.min(paid, 0), o.amount); o.paid = KS.round(p); paid = KS.round(paid - p); o.left = KS.round(o.amount - o.paid); o.late = !!r.invDate && o.left > 0 && o.date < D.today(); });
+  return out;
+};
+KS.saleState = r => { if (!r.invDate) return 'new'; const t = KS.saleTotal(r), d = KS.due(r); if (t < 0) return d < 0 ? 'credit' : 'paid'; if (d <= 0) return d < 0 ? 'over' : 'paid'; return KS.instalments(r).some(i => i.late) ? 'late' : KS.paid(r) ? 'part' : 'wait'; };
+KS.SS = { new: 'پسوولە نەکراوە', wait: 'چاوەڕێی پارە', part: 'بەشێکی دراوە', late: 'دواکەوتووە', paid: 'دراوە', credit: 'قەرزی کڕیار لەسەر ئێمە', over: 'زیادە دراوە' };
+KS.dueDate = r => KS.instalments(r).find(i => i.left > 0)?.date || r.invDate;
+KS.buyState = r => KS.due(r) <= 0 ? 'paid' : (r.due || r.date) < D.today() ? 'late' : 'wait';
+KS.voucherLeft = v => KS.round((+v.value || 0) - (ix().v[v.id] || 0));
+KS.voucherState = v => KS.voucherLeft(v) <= 0 ? 'بەکارهات' : v.expiry && v.expiry < D.today() ? 'بەسەرچوو' : 'کارا';
+KS.priceListFor = r => get(r.priceList) || get(get(get(r.shoot)?.shootType)?.priceList) || KS.def('priceList') || all('priceList')[0];
+KS.brandFor = r => { const s = r?.t === 'shoot' ? r : get(r?.shoot); return get(s?.brand) || get(get(s?.shootType)?.brand) || KS.def('brand') || all('brand')[0] || { name: KS.S().biz, color: '#8a1538' }; };
+KS.contactOf = r => r.t === 'contact' ? r : get(r.contact) || get((r.t === 'shoot' ? r : get(r.shoot))?.people?.[0]?.contact);
+KS.newSale = x => { const s = get(x.shoot), ty = get(s?.shootType), first = !all('sale').some(r => r.shoot && r.shoot === x.shoot); const tp = get(first ? ty?.payTpl : ty?.payTpl2 || ty?.payTpl) || KS.def('payTpl'); return KS.blank('sale', { contact: s?.people?.[0]?.contact, staff: s?.staff, priceList: KS.priceListFor(x)?.id, sched: tp ? structuredClone(tp.steps || []) : [], payTpl: tp?.id, items: [], ...x }); };
+KS.newQuote = x => { const s = get(x.shoot); return KS.blank('quote', { contact: s?.people?.[0]?.contact, priceList: KS.priceListFor(x)?.id, items: [], ref: KS.nextNo('quote'), ...x }); };
+/* پسوولەکردن: ژمارە وەردەگرێت، بیرخستنەوەکان خشتە دەکات، و کارەکانی فرۆش زیاد دەکات */
+KS.invoice = (id, date) => KS.db.tx(() => {
+  let r = get(id); if (r.invDate) return r;
+  r = KS.db.save({ ...r, invDate: date || D.today(), ref: r.ref || KS.nextNo('inv') });
+  const tp = get(r.payTpl); if (tp?.rem?.length && KS.saleTotal(r) > 0) KS.instalments(r).forEach((i, n) => tp.rem.forEach(m => { const tpl = get(m.tpl); if (tpl) KS.db.save(KS.msgFrom(tpl, r, { date: D.add(i.date, +m.n || 0), status: 'sched', remSale: r.id, remN: n })); }));
+  KS.log(r, `پسوولەی ${r.ref} دروستکرا بە بڕی ${KS.money(KS.saleTotal(r))}`);
+  const wf = all('workflow').find(w => w.base === 'sale' && w.def); if (wf) KS.applyWf(wf.id, r, r.invDate);
+  return r;
+});
+KS.credit = id => KS.db.tx(() => {
+  const r = get(id), left = KS.due(r); const n = KS.db.save({ ...KS.blank('sale'), contact: r.contact, shoot: r.shoot, name: 'گەڕاندنەوەی پسوولەی ' + r.ref, creditOf: r.id, items: structuredClone(r.items || []).map(i => ({ ...i, price: -i.price, cost: -(i.cost || 0), order: '' })), disc: r.disc, sched: [], invDate: D.today(), ref: KS.nextNo('inv') });
+  if (left > 0) KS.db.save([{ ...KS.blank('payment'), sale: r.id, contact: r.contact, amount: left, method: 'credit', notes: n.ref }, { ...KS.blank('payment'), sale: n.id, contact: r.contact, amount: -left, method: 'credit', notes: r.ref }]);
+  KS.log(r, `پسوولەی گەڕاندنەوەی ${n.ref} دروستکرا`); return n;
+});
+KS.log = (r, text, x = {}) => KS.db.save({ t: 'log', kind: 'auto', lt: r.t, lid: r.id, text, at: D.today() + ' ' + D.now(), who: KS.me?.name || '', ...x });
+
+/* ---------- کارڕەوت ---------- */
+KS.applyWf = (wid, r, base) => KS.db.tx(() => {
+  const w = get(wid); if (!w || !base) return 0; const link = { lt: r.t, lid: r.id, wf: w.id, wfBase: w.base, wfOff: 0 };
+  const con = KS.contactOf(r)?.id, sh = r.t === 'shoot' ? r.id : r.shoot;
+  (w.steps || []).forEach(s => { const date = D.add(base, +s.offset || 0), L = { ...link, wfOff: +s.offset || 0 };
+    if (s.kind === 'msg' || s.kind === 'form') { const tp = get(s.tpl); if (tp) KS.db.save(KS.msgFrom(tp, r, { ...L, date, time: s.time || '09:00', status: 'sched', form: s.kind === 'form' ? s.form : undefined })); }
+    else if (s.kind === 'appt') { const a = get(s.apptType); KS.db.save({ ...KS.blank('appointment'), ...L, name: s.name || '', apptType: s.apptType, date, time: s.time || '12:00', dur: a?.dur || 60, conf: false, contact: con, shoot: sh, res: a?.res || [] }); }
+    else if (s.kind === 'note') KS.db.save({ t: 'log', kind: 'note', lt: r.t, lid: r.id, text: s.name, at: date });
+    else KS.db.save({ t: 'task', ...L, name: s.name || w.name, due: date, cat: s.cat, staff: s.staff || (r.t === 'shoot' ? r.staff || get(r.shootType)?.staff : undefined) }); });
+  return (w.steps || []).length;
+});
+KS.wfFor = (shoot, base) => { const ty = get(shoot.shootType), k = { enq: 'wfEnq', conf: 'wfConf', shoot: 'wfShoot' }[base]; return get(ty?.[k]) || all('workflow').find(w => w.base === base && w.def); };
+KS.pending = (r, base) => [...all('task').filter(x => x.lid === r.id && !x.done), ...all('msg').filter(x => x.lid === r.id && x.status === 'sched')].filter(x => !base || x.wfBase === base);
+/* گواستنەوەی بەروار: ئەو کارانەی هێشتا نەکراون لەگەڵی دەگوازرێنەوە */
+KS.shift = (r, base, to) => { const p = KS.pending(r, base); KS.db.save(p.map(x => x.t === 'task' ? { ...x, due: D.add(to, x.wfOff) } : { ...x, date: D.add(to, x.wfOff) })); return p.length; };
+KS.setStatus = (id, st, o = {}) => KS.db.tx(() => {
+  const r = get(id); if (!r || r.status === st) return r; const was = r.status;
+  const n = KS.db.save({ ...r, status: st, confirmDate: st === 'conf' && !r.confirmDate ? D.today() : r.confirmDate, cancelReason: st === 'canc' ? o.reason || r.cancelReason : r.cancelReason });
+  KS.log(n, `دۆخ گۆڕدرا لە «${KS.ST[was]}» بۆ «${KS.ST[st]}»` + (o.reason ? `. هۆکار: ${o.reason}` : ''));
+  if (o.clear) KS.db.del(KS.pending(n, o.clear === 'all' ? null : 'enq').map(x => x.id));
+  if (st === 'conf' && o.wf !== false) { const a = KS.wfFor(n, 'conf'), b = KS.wfFor(n, 'shoot'); if (a) KS.applyWf(a.id, n, D.today()); if (b && n.date) KS.applyWf(b.id, n, n.date); }
+  return n;
+});
+
+/* ---------- نامە و تاگەکانی ناو دەق ---------- */
+const nextA = c => all('appointment').filter(a => a.contact === c?.id && a.date >= D.today()).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+KS.MT = {
+  'ناوی_کڕیار': c => c.con?.company ? c.con.companyName : c.con?.first, 'ناوی_تەواوی_کڕیار': c => c.con && KS.title(c.con), 'نازناوی_کڕیار': c => c.con?.title, 'مۆبایلی_کڕیار': c => c.con?.phone, 'ئیمەیڵی_کڕیار': c => c.con?.email, 'ناونیشانی_کڕیار': c => c.con?.address, 'شاری_کڕیار': c => c.con?.city, 'ناوی_سەرگروپ': c => KS.title(get(c.con?.head)),
+  'ناوی_گرتن': c => KS.title(c.sh), 'جۆری_گرتن': c => get(c.sh?.shootType)?.name, 'بەرواری_گرتن': c => D.fmt(c.sh?.date, 1), 'کاتی_گرتن': c => D.time(c.sh?.time), 'شوێنی_گرتن': c => c.sh?.location, 'ژمارەی_گرتن': c => c.sh?.ref, 'بەستەری_گەلەری': c => c.sh?.gallery, 'وشەی_گەلەری': c => c.sh?.galleryPass, 'ڕۆژ_ماوە_بۆ_گرتن': c => c.sh?.date && KS.num(D.diff(c.sh.date, D.today())), 'داواکارییەکانی_گرتن': c => (c.sh?.requests || []).map(r => '- ' + r.text).join('\n'), 'خشتەی_ڕۆژ': c => KS.sched(c.sh).map(r => `${D.time(r.time)} ${r.text}`).join('\n'),
+  'بەرواری_چاوپێکەوتن': c => D.fmt((c.ap || nextA(c.con))?.date, 1), 'کاتی_چاوپێکەوتن': c => D.time((c.ap || nextA(c.con))?.time), 'شوێنی_چاوپێکەوتن': c => (c.ap || nextA(c.con))?.location, 'بەستەری_چاوپێکەوتن': c => (c.ap || nextA(c.con))?.url,
+  'ژمارەی_پسوولە': c => c.sa?.ref, 'کۆی_پسوولە': c => c.sa && KS.money(KS.saleTotal(c.sa)), 'بڕی_دراو': c => c.sa && KS.money(KS.paid(c.sa)), 'بڕی_ماوە': c => c.sa && KS.money(KS.due(c.sa)), 'قیستی_داهاتوو': c => { const i = c.sa && KS.instalments(c.sa).find(x => x.left > 0); return i && KS.money(i.left); }, 'وادەی_پارەدان': c => c.sa && D.fmt(KS.dueDate(c.sa), 1), 'بڕگەکانی_پسوولە': c => (c.sa?.items || []).map(i => `- ${i.name} × ${KS.num(i.qty)}: ${KS.money(i.qty * i.price)}`).join('\n'),
+  'کۆی_نرخنامە': c => c.qu && KS.money(KS.saleTotal(c.qu)), 'ژمارەی_نرخنامە': c => c.qu?.ref,
+  'ناوی_کارەکەم': c => c.br.name || KS.S().biz, 'مۆبایلی_کارەکەم': c => c.br.phone, 'ناونیشانی_کارەکەم': c => c.br.address, 'زانیاری_پارەدان': c => c.br.payInfo, 'بەرواری_ئەمڕۆ': () => D.fmt(D.today(), 1), 'بەستەری_فۆرم': c => c.formUrl
+};
+KS.ctx = r => { const o = r || {}, sh = o.t === 'shoot' ? o : get(o.shoot) || (o.lt === 'shoot' ? get(o.lid) : null); const src = o.lid && o.t === 'msg' ? get(o.lid) : o; const sales = sh ? all('sale').filter(s => s.shoot === sh.id && s.invDate) : [];
+  return { con: KS.contactOf(o) || (src && src !== o ? KS.contactOf(src) : null) || KS.contactOf(sh || {}), sh, ap: src?.t === 'appointment' ? src : null, sa: src?.t === 'sale' ? src : sales.find(s => KS.due(s) > 0) || sales[0], qu: src?.t === 'quote' ? src : sh ? all('quote').find(q => q.shoot === sh.id) : null, br: KS.brandFor(o.t === 'shoot' ? o : sh || o) }; };
+KS.merge = (text, r, x = {}) => { const c = { ...KS.ctx(r), ...x }; return String(text || '').replace(/%([^%\n]{2,40})%/g, (m, k) => { if (k in KS.MT) return KS.MT[k](c) || ''; const f = all('customField').find(f => f.name.replace(/\s+/g, '_') === k); if (f) { const v = (f.on === 'shoot' ? c.sh : c.con)?.['c_' + f.id]; return f.kind === 'date' ? D.fmt(v, 1) : f.kind === 'money' ? KS.money(v) : f.kind === 'bool' ? (v ? 'بەڵێ' : 'نەخێر') : v || ''; } return m; }); };
+KS.tagNames = () => [...Object.keys(KS.MT), ...all('customField').map(f => f.name.replace(/\s+/g, '_'))];
+/* نامەی خشتەکراو تاگەکانی تا کاتی ناردن دەهێڵێتەوە بۆ ئەوەی زانیاریی نوێ بەکار بهێنێت */
+KS.msgFrom = (tp, r, x = {}) => ({ ...KS.blank('msg'), tpl: tp.id, ch: tp.ch, subject: tp.subject || '', body: tp.body, contact: KS.contactOf(r)?.id, shoot: r.t === 'shoot' ? r.id : r.shoot, lt: r.t, lid: r.id, ...x });
+KS.dueMsgs = () => all('msg').filter(m => m.status === 'sched' && (m.date < D.today() || (m.date === D.today() && (m.time || '') <= D.now())) && !(m.remSale && (!get(m.remSale) || !(KS.instalments(get(m.remSale))[m.remN]?.left > 0))));
+KS.phone = p => { let s = KS.undig(p).replace(/[^\d+]/g, ''); if (s.startsWith('+')) return s.slice(1); if (s.startsWith('00')) return s.slice(2); if (s.startsWith('0')) return '964' + s.slice(1); return s.length === 10 && s[0] === '7' ? '964' + s : s; };
+KS.sendUrl = m => { const c = get(m.contact), b = KS.merge(m.body, m), e = encodeURIComponent; return m.ch === 'wa' ? (c?.phone ? `https://wa.me/${KS.phone(c.phone)}?text=${e(b)}` : '') : m.ch === 'sms' ? (c?.phone ? `sms:+${KS.phone(c.phone)}?body=${e(b)}` : '') : m.ch === 'email' ? (c?.email ? `mailto:${e(c.email).replace('%40', '@')}?subject=${e(KS.merge(m.subject, m))}&body=${e(b)}` : '') : ''; };
+KS.markSent = id => { const m = get(id); return KS.db.save({ ...m, status: 'sent', body: KS.merge(m.body, m), subject: KS.merge(m.subject, m), sentAt: D.today() + ' ' + D.now() }); };
+
+/* ---------- ڕۆژژمێر ---------- */
+let evc = null;
+KS.sched = s => (s?.schedule || []).slice().sort((a, b) => ((a.date || s.date || '') + (a.time || '')) < ((b.date || s.date || '') + (b.time || '')) ? -1 : 1);
+KS.events = () => {
+  if (evc) return evc; const out = [];
+  const push = (r, x) => { x.s = x.all ? 0 : D.mins(x.time); x.e = x.all ? 1440 : x.s + (+x.dur || 60); out.push({ r, res: r.res || [], ...x }); };
+  all('shoot').forEach(r => { if (r.status === 'canc') return; const ty = get(r.shootType), b = { color: KS.safeColor(ty?.color), conf: r.status !== 'enq', kind: 'shoot', buf: +ty?.buffer || 0 }; if (r.date) push(r, { ...b, title: KS.title(r), date: r.date, time: r.time, dur: r.dur, all: !r.time, loc: r.location }); (r.sessions || []).forEach((s, i) => s.date && push(r, { ...b, title: (s.title ? s.title + ': ' : '') + KS.title(r), date: s.date, time: s.time, dur: s.dur, all: !s.time, si: i, loc: s.location })); });
+  all('appointment').forEach(r => { if (!r.date) return; const ty = get(r.apptType); push(r, { kind: 'appt', title: KS.title(r) + (KS.linkName(r) ? ': ' + KS.linkName(r) : ''), date: r.date, time: r.time, dur: r.dur, all: !r.time, conf: !!r.conf, color: ty ? KS.safeColor(ty.color) : '#4a5568', buf: +ty?.buffer || 0, loc: r.location }); });
+  all('calitem').forEach(r => { if (!r.date) return; const n = Math.min(Math.max(r.end ? D.diff(r.end, r.date) : 0, 0), 366); for (let i = 0; i <= n; i++) push(r, { kind: r.kind, title: KS.title(r), date: D.add(r.date, i), time: r.time, dur: r.dur, all: r.allDay !== false, conf: true, color: r.kind === 'off' ? '#4b4b52' : '#9a9aa2' }); });
+  out.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.s - b.s);
+  const day = {}; out.forEach(e => (day[e.date] ??= []).push(e));
+  const S = KS.S(), ds = D.mins(S.dayStart), de = D.mins(S.dayEnd);
+  for (const k in day) { const L = day[k].filter(e => e.kind !== 'note'); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; if (a.kind === 'off' && b.kind === 'off') continue; if (a.s < b.e + (b.all ? 0 : b.buf || 0) && b.s < a.e + (a.all ? 0 : a.buf || 0) && !(a.all && a.kind !== 'off') && !(b.all && b.kind !== 'off') && (!a.res.length || !b.res.length || a.res.some(x => b.res.includes(x)))) { (a.clash ??= []).push(b); (b.clash ??= []).push(a); } } L.forEach(e => { if ((e.kind === 'shoot' || e.kind === 'appt') && !e.all) e.ooh = e.s < ds || e.e > de || (S.offDays || []).includes(D.parse(k).getDay()); }); }
+  return evc = Object.assign(out, { day });
+};
+KS.eventsOn = d => KS.events().day[d] || [];
+/* کاتە بەتاڵەکان بۆ کاتگرتنی کڕیار */
+KS.busy = (cal, from, to) => [...KS.events().filter(e => e.date >= from && e.date <= to && e.kind !== 'note' && (!cal.res?.length || !e.res.length || e.res.some(x => cal.res.includes(x)))).map(e => ({ d: e.date, s: e.s, e: e.e + (e.all ? 0 : e.buf || 0) })), ...all('inbox').filter(i => i.status === 'new' && i.ans?.slot?.d >= from).map(i => ({ d: String(i.ans.slot.d), s: +i.ans.slot.s, e: +i.ans.slot.e }))];
+KS.slots = (c, day, busy, now = new Date()) => { const ds = D.diff(day, D.iso(now)); if (ds < 0 || ds > (+c.maxD || 60)) return []; const wd = D.parse(day).getDay(), ov = (a, b, x, y) => a < y && x < b; const open = [...(c.weekly || []).filter(w => +w.day === wd), ...(c.extra || []).filter(w => w.date === day)], shut = (c.block || []).filter(w => w.date === day).map(w => ({ s: D.mins(w.from), e: D.mins(w.to) })).concat((busy || []).filter(b => b.d === day)); const min = now.getTime() + (+c.minH || 0) * 36e5, out = new Set(); open.forEach(w => { for (let t = D.mins(w.from); t + (+c.dur || 60) <= D.mins(w.to); t += Math.max(5, +c.step || 60)) { const end = t + (+c.dur || 60) + (+c.buffer || 0); if (D.parse(day).getTime() + t * 6e4 < min) continue; if (!shut.some(b => ov(t, end, b.s, b.e))) out.add(t); } }); return [...out].sort((a, b) => a - b); };
+
+/* ---------- خانە حیسابکراوەکان بۆ گەڕان، لیست و ڕاپۆرت ---------- */
+const C = (k, l, f, get, x = {}) => ({ k, l, f, get, calc: 1, ...x });
+const sales = r => all('sale').filter(s => s[r.t] === r.id), buys = r => all('purchase').filter(s => s[r.t] === r.id);
+const tasksOf = r => all('task').filter(x => x.lid === r.id && !x.done);
+const inv = r => sum(sales(r).filter(s => s.invDate), s => KS.totals(s).total);
+const openT = C('_tasks', 'کاری تەواونەکراو', 'num', r => tasksOf(r).length);
+const shootF = [C('_sst', 'دۆخی گرتن', 'sel', r => get(r.shoot)?.status, { o: Object.entries(KS.ST) }), C('_sty', 'جۆری گرتن', 'ref', r => get(r.shoot)?.shootType, { ref: 'shootType' }), C('_sd', 'بەرواری گرتن', 'date', r => get(r.shoot)?.date), C('_ssrc', 'سەرچاوەی داواکاری', 'text', r => get(r.shoot)?.source)];
+KS.CALC = {
+  contact: [C('_name', 'ناوی تەواو', 'text', r => KS.title(r)), C('_shoots', 'ژمارەی گرتن', 'num', r => all('shoot').filter(s => s.people?.some(p => p.contact === r.id)).length), C('_inv', 'کۆی پسوولەکان', 'money', inv), C('_due', 'قەرزی ماوە', 'money', r => sum(sales(r).filter(s => s.invDate), KS.due)), openT],
+  shoot: [C('_name', 'ناونیشان', 'text', r => KS.title(r)), C('_client', 'کڕیار', 'text', r => KS.title(get(r.people?.[0]?.contact))), C('_quoted', 'کۆی نرخنامە', 'money', r => sum(all('quote').filter(q => q.shoot === r.id && q.status !== 'rej'), q => KS.saleTotal(q))), C('_inv', 'کۆی پسوولە', 'money', inv), C('_paid', 'پارەی وەرگیراو', 'money', r => sum(sales(r), KS.paid)), C('_due', 'ماوە', 'money', r => sum(sales(r).filter(s => s.invDate), KS.due)), C('_buy', 'خەرجی', 'money', r => sum(buys(r), p => p.amount)), C('_profit', 'قازانج', 'money', r => sum(sales(r).filter(s => s.invDate), s => KS.totals(s).net) - sum(buys(r), p => p.amount - (p.tax || 0))), openT, C('_age', 'تەمەنی داواکاری (ڕۆژ)', 'num', r => r.enquiryDate ? D.diff(D.today(), r.enquiryDate) : 0), C('_order', 'بەرهەمی داواکراو یان چاوەڕوان', 'num', r => sum(sales(r), s => (s.items || []).filter(i => ['todo', 'ordered'].includes(i.order)).length))],
+  sale: [C('_name', 'ناونیشان', 'text', r => KS.title(r)), C('ref', 'ژمارەی پسوولە', 'text', r => r.ref), C('invDate', 'بەرواری پسوولە', 'date', r => r.invDate), C('_state', 'دۆخ', 'sel', KS.saleState, { o: Object.entries(KS.SS) }), C('_total', 'کۆ', 'money', KS.saleTotal), C('_tax', 'باج', 'money', r => KS.totals(r).tax), C('_paid', 'دراوە', 'money', KS.paid), C('_due', 'ماوە', 'money', r => r.invDate ? KS.due(r) : 0), C('_duedate', 'وادە', 'date', r => r.invDate ? KS.dueDate(r) : ''), C('_profit', 'قازانج', 'money', r => KS.totals(r).profit), ...shootF],
+  quote: [C('_name', 'ناونیشانی تەواو', 'text', r => KS.title(r)), C('_total', 'کۆ', 'money', KS.saleTotal), C('_profit', 'قازانجی چاوەڕوانکراو', 'money', r => KS.totals(r).profit), ...shootF],
+  purchase: [C('_paid', 'دراوە', 'money', KS.paid), C('_due', 'ماوە', 'money', KS.due), ...shootF],
+  payment: [C('_signed', 'بڕ بە ئاراستە', 'money', r => r.dir === 'out' ? -r.amount : +r.amount)],
+  voucher: [C('_left', 'ماوە', 'money', KS.voucherLeft), C('_state', 'دۆخ', 'text', KS.voucherState)], appointment: [C('_name', 'ناونیشانی تەواو', 'text', r => KS.title(r))], task: [C('_link', 'پەیوەستە بە', 'text', r => KS.title(get(r.lid)))], msg: [], mileage: [C('_total', 'کۆ', 'money', r => KS.round(r.km * r.rate))]
+};
+KS.qf = t => { const c = KS.CALC[t] || [], ks = new Set(c.map(x => x.k)); return [...c, ...KS.fields(t).filter(f => !f.noq && !['img', 'imgs', 'list'].includes(f.f) && !ks.has(f.k))]; };
+KS.val = (r, f) => f.get ? f.get(r) : r[f.k];
+KS.show = (r, f) => { const v = KS.val(r, f); if (v == null || v === '') return ''; switch (f.f) { case 'money': return KS.money(v); case 'num': return KS.num(v); case 'date': return D.fmt(v); case 'time': return D.time(v); case 'bool': return v ? 'بەڵێ' : 'نەخێر'; case 'ref': return KS.title(get(v)); case 'refs': return v.map(x => KS.title(get(x))).filter(Boolean).join('، '); case 'sel': return ((typeof f.o === 'function' ? f.o() : f.o).find(o => o[0] === v) || [])[1] || ''; default: return String(v); } };
+KS.OPS = {
+  text: [['has', 'تێیدایە'], ['nhas', 'تێیدا نییە'], ['is', 'یەکسانە بە'], ['empty', 'بەتاڵە'], ['full', 'بەتاڵ نییە']], num: [['eq', 'یەکسانە بە'], ['gt', 'گەورەترە لە'], ['lt', 'بچووکترە لە'], ['ne', 'یەکسان نییە بە']],
+  date: [['on', 'لە ڕۆژی'], ['after', 'دوای'], ['before', 'پێش'], ['last', 'لە ماوەی … ڕۆژی ڕابردوودا'], ['next', 'لە ماوەی … ڕۆژی داهاتوودا'], ['older', 'کۆنترە لە … ڕۆژ'], ['tm', 'ئەم مانگە'], ['lm', 'مانگی ڕابردوو'], ['ty', 'ئەم ساڵە'], ['ly', 'ساڵی ڕابردوو'], ['fy', 'ئەم ساڵە داراییە'], ['lfy', 'ساڵی دارایی ڕابردوو'], ['empty', 'بەتاڵە'], ['full', 'بەتاڵ نییە']],
+  bool: [['yes', 'بەڵێ'], ['no', 'نەخێر']], ref: [['is', 'یەکسانە بە'], ['ne', 'یەکسان نییە بە'], ['empty', 'بەتاڵە'], ['full', 'بەتاڵ نییە']], refs: [['has', 'تێیدایە'], ['nhas', 'تێیدا نییە'], ['empty', 'بەتاڵە'], ['full', 'بەتاڵ نییە']]
+};
+KS.opKind = f => ['num', 'money'].includes(f.f) ? 'num' : f.f === 'date' ? 'date' : f.f === 'bool' ? 'bool' : f.f === 'refs' ? 'refs' : f.f === 'ref' || f.f === 'sel' ? 'ref' : 'text';
+KS.fyStart = (y0 = 0) => { const m = KS.S().fy || 1, n = new Date(); let y = n.getFullYear() + y0; if (n.getMonth() + 1 < m) y--; return `${y}-${String(m).padStart(2, '0')}-01`; };
+KS.range = op => { const t = D.today(), y = +t.slice(0, 4), m0 = t.slice(0, 8) + '01'; return { tm: [m0, D.add(D.addM(m0, 1), -1)], lm: [D.addM(m0, -1), D.add(m0, -1)], ty: [`${y}-01-01`, `${y}-12-31`], ly: [`${y - 1}-01-01`, `${y - 1}-12-31`], fy: [KS.fyStart(), D.add(D.addM(KS.fyStart(), 12), -1)], lfy: [KS.fyStart(-1), D.add(KS.fyStart(), -1)] }[op]; };
+const low = s => KS.norm(String(s ?? ''));
+KS.norm = s => KS.undig(s).toLowerCase().replace(/ي|ى/g, 'ی').replace(/ك/g, 'ک').replace(/[ڕ]/g, 'ر').replace(/ڵ/g, 'ل').replace(/ھ|ه‌|ة/g, 'ە').replace(/\u200c/g, '').trim();
+KS.test = (r, q, F) => {
+  if (q.items) { if (!q.items.length) return true; return q.op === 'or' ? q.items.some(x => KS.test(r, x, F)) : q.items.every(x => KS.test(r, x, F)); }
+  const f = F[q.f]; if (!f) return true; const v = KS.val(r, f), x = q.v, o = q.o, mt = v == null || v === '' || (Array.isArray(v) && !v.length);
+  if (o === 'empty') return mt; if (o === 'full') return !mt;
+  switch (KS.opKind(f)) {
+    case 'num': { const a = +v || 0, b = KS.toNum(x); return o === 'gt' ? a > b : o === 'lt' ? a < b : o === 'ne' ? a !== b : a === b; }
+    case 'bool': return o === 'yes' ? !!v : !v;
+    case 'ref': return o === 'ne' ? String(v ?? '') !== String(x ?? '') : String(v ?? '') === String(x ?? '');
+    case 'refs': { const a = (v || []).includes(x); return o === 'nhas' ? !a : a; }
+    case 'date': { if (mt) return false; const n = KS.toNum(x), t = D.today(); if (o === 'on') return v === x; if (o === 'after') return v > x; if (o === 'before') return v < x; if (o === 'last') return v <= t && v >= D.add(t, -n); if (o === 'next') return v >= t && v <= D.add(t, n); if (o === 'older') return v < D.add(t, -n); const g = KS.range(o); return v >= g[0] && v <= g[1]; }
+    default: { const a = low(v), b = low(x); return o === 'is' ? a === b : o === 'nhas' ? !a.includes(b) : a.includes(b); }
+  }
+};
+KS.run = (t, tree) => { const F = Object.fromEntries(KS.qf(t).map(f => [f.k, f])); return all(t).filter(r => KS.test(r, tree, F)); };
+const cq = (id, t, name, f, extra) => ({ id, on: t, name, fn: f, ...extra }), inR = (d, k) => { const g = KS.range(k); return d >= g[0] && d <= g[1]; };
+KS.QQ = [
+  cq('s-up', 'shoot', 'داهاتوو', r => r.date >= D.today() && r.status === 'conf'), cq('s-enq', 'shoot', 'داواکارییەکان', r => r.status === 'enq'), cq('s-conf', 'shoot', 'پشتڕاستکراوەکان', r => r.status === 'conf'), cq('s-post', 'shoot', 'دوای گرتن، تەواو نەبووە', r => r.status === 'conf' && r.date && r.date < D.today()), cq('s-nos', 'shoot', 'پشتڕاستکراو بێ فرۆش', r => r.status === 'conf' && !sales(r).length), cq('s-tm', 'shoot', 'ئەم مانگە', r => r.status !== 'canc' && r.date && inR(r.date, 'tm')), cq('s-ty', 'shoot', 'ئەم ساڵە', r => r.status !== 'canc' && r.date && inR(r.date, 'ty')), cq('s-ly', 'shoot', 'ساڵی ڕابردوو', r => r.status !== 'canc' && r.date && inR(r.date, 'ly')), cq('s-done', 'shoot', 'تەواوبوو', r => r.status === 'done'), cq('s-canc', 'shoot', 'هەڵوەشاوە', r => r.status === 'canc'), cq('s-all', 'shoot', 'هەموو', () => true),
+  cq('c-all', 'contact', 'هەموو', () => true), cq('c-co', 'contact', 'کۆمپانیاکان', r => r.company), cq('c-owe', 'contact', 'قەرزدارەکان', r => KS.CALC.contact[3].get(r) > 0), cq('c-bd', 'contact', 'لەدایکبوونی ئەم مانگە', r => r.birthday && r.birthday.slice(5, 7) === D.today().slice(5, 7)), cq('c-mail', 'contact', 'ڕازی بە نامەی بازرگانی', r => r.mailing), cq('c-dup', 'contact', 'لەوانەیە دووبارە بن', r => KS.dups(r).length),
+  cq('i-wait', 'sale', 'چاوەڕێی پارە', r => ['wait', 'part', 'late'].includes(KS.saleState(r))), cq('i-late', 'sale', 'دواکەوتوو', r => KS.saleState(r) === 'late'), cq('i-new', 'sale', 'پسوولەی بۆ نەکراوە', r => !r.invDate), cq('i-tm', 'sale', 'پسوولەکانی ئەم مانگە', r => r.invDate && inR(r.invDate, 'tm')), cq('i-lm', 'sale', 'مانگی ڕابردوو', r => r.invDate && inR(r.invDate, 'lm')), cq('i-ty', 'sale', 'ئەم ساڵە', r => r.invDate && inR(r.invDate, 'ty')), cq('i-order', 'sale', 'بەرهەم لە داواکاریدایە', r => (r.items || []).some(i => ['todo', 'ordered'].includes(i.order))), cq('i-cr', 'sale', 'پسوولەی گەڕاندنەوە', r => KS.saleTotal(r) < 0), cq('i-all', 'sale', 'هەموو', () => true),
+  cq('q-open', 'quote', 'چاوەڕوان', r => r.status === 'open'), cq('q-acc', 'quote', 'قبوڵکراو', r => r.status === 'acc'), cq('q-rej', 'quote', 'ڕەتکراوە', r => r.status === 'rej'), cq('q-all', 'quote', 'هەموو', () => true),
+  cq('p-tm', 'purchase', 'ئەم مانگە', r => r.date && inR(r.date, 'tm')), cq('p-un', 'purchase', 'پارەی نەدراوە', r => KS.due(r) > 0), cq('p-exp', 'purchase', 'خەرجیی ستاف کە نەگەڕاوەتەوە', r => r.claim && KS.due(r) > 0), cq('p-inv', 'purchase', 'کەلوپەل', r => r.inv), cq('p-ty', 'purchase', 'ئەم ساڵە', r => r.date && inR(r.date, 'ty')), cq('p-all', 'purchase', 'هەموو', () => true),
+  cq('y-tm', 'payment', 'ئەم مانگە', r => inR(r.date, 'tm')), cq('y-in', 'payment', 'هاتوو', r => r.dir !== 'out'), cq('y-out', 'payment', 'ڕۆیشتوو', r => r.dir === 'out'), cq('y-bank', 'payment', 'کاش و چەک، نەخراوەتە بانک', r => r.dir !== 'out' && ['cash', 'cheque'].includes(r.method) && !r.paidIn), cq('y-all', 'payment', 'هەموو', () => true),
+  cq('v-act', 'voucher', 'کارا', r => KS.voucherState(r) === 'کارا'), cq('v-all', 'voucher', 'هەموو', () => true),
+  cq('a-up', 'appointment', 'داهاتوو', r => r.date >= D.today()), cq('a-un', 'appointment', 'پشتڕاستنەکراوە', r => !r.conf && r.date >= D.today()), cq('a-all', 'appointment', 'هەموو', () => true),
+  cq('t-due', 'task', 'ئەمڕۆ و دواکەوتوو', r => !r.done && r.due <= D.today()), cq('t-open', 'task', 'تەواونەکراو', r => !r.done), cq('t-done', 'task', 'تەواوبوو', r => r.done), cq('m-all', 'msg', 'هەموو', () => true), cq('mi-all', 'mileage', 'هەموو', () => true)
+];
+KS.queries = t => { const hid = KS.S().hideQ || []; return [...KS.QQ.filter(q => q.on === t && !hid.includes(q.id)), ...all('query').filter(q => q.on === t)]; };
+KS.query = id => KS.QQ.find(q => q.id === id) || get(id);
+KS.runQ = q => q ? q.fn ? all(q.on).filter(q.fn) : KS.run(q.on, q.tree) : [];
+KS.sortRecs = a => { const T = KS.T[a[0]?.t]; return T ? a.slice().sort((x, y) => (T.sort(x) > T.sort(y) ? 1 : T.sort(x) < T.sort(y) ? -1 : 0) * (T.desc ? -1 : 1)) : a; };
+KS.TOTF = { sale: '_total', quote: '_total', payment: '_signed', purchase: 'amount', shoot: '_inv', contact: '_inv', voucher: 'value' };
+
+/* ---------- دووبارە و تێکەڵکردن ---------- */
+let dupIx = null; KS.db.subs.add(() => dupIx = null);
+KS.dups = r => { if (!dupIx) { dupIx = {}; all('contact').forEach(c => { const k = [c.phone && 'p' + KS.phone(c.phone), c.email && 'e' + c.email.toLowerCase(), !c.company && c.first && c.last && 'n' + KS.norm(c.first + ' ' + c.last)].filter(Boolean); k.forEach(x => (dupIx[x] ??= []).push(c.id)); }); } const s = new Set(); Object.values(dupIx).forEach(a => a.length > 1 && a.includes(r.id) && a.forEach(x => x !== r.id && s.add(x))); (r.notDup || []).forEach(x => s.delete(x)); return [...s]; };
+const swap = (v, a, b) => { if (v === a) return b; if (Array.isArray(v)) { const n = v.map(x => swap(x, a, b)); return typeof v[0] === 'string' ? [...new Set(n)] : n; } if (v && typeof v === 'object') { const o = {}; for (const k in v) o[k] = swap(v[k], a, b); return o; } return v; };
+KS.mergeRecs = (keep, drop, chosen) => KS.db.tx(() => { const a = get(keep), b = get(drop), n = { ...b, ...a, ...chosen, id: a.id, t: a.t, cr: a.cr }; KS.fields(a.t).forEach(f => { if (f.f === 'refs') n[f.k] = [...new Set([...(a[f.k] || []), ...(b[f.k] || [])])]; else if (f.f === 'list') n[f.k] = [...(a[f.k] || []), ...(b[f.k] || [])]; else if (!(f.k in chosen) && (a[f.k] == null || a[f.k] === '')) n[f.k] = b[f.k]; }); if (a.t === 'shoot') { ['requests', 'schedule', 'images'].forEach(k => n[k] = [...(a[k] || []), ...(b[k] || [])]); const seen = new Set(); n.people = (n.people || []).filter(p => !seen.has(p.contact) && seen.add(p.contact)); } if (a.t === 'contact' && a.notes && b.notes && a.notes !== b.notes) n.notes = a.notes + '\n' + b.notes; KS.db.save(n); const ch = []; KS.db.map.forEach(r => { if (r.del || r.id === drop || r.id === keep || r.t === 'settings') return; const s = JSON.stringify(r); if (s.includes(drop)) ch.push(swap(r, drop, keep)); }); if (ch.length) KS.db.save(ch); const title = KS.title(b); KS.db.del(drop); KS.log(get(keep), `«${title}» لەگەڵ ئەم تۆمارە تێکەڵ کرا`); return get(keep); });
+/* ئەو تۆمارانەی دەکەونە کێشەوە ئەگەر ئەمە بسڕدرێتەوە */
+KS.usedBy = id => { const o = []; KS.db.map.forEach(r => { if (!r.del && r.id !== id && !['log', 'settings'].includes(r.t) && JSON.stringify(r).includes('"' + id + '"')) o.push(r); }); return o; };
+KS.remove = ids => KS.db.tx(() => { ids = [].concat(ids); const kids = ids.flatMap(id => [...all('log'), ...all('task'), ...all('msg')].filter(x => x.lid === id && x.status !== 'sent').map(x => x.id)); KS.db.del([...ids, ...kids]); });
+KS.can = p => { const m = KS.me; if (!m || m.access !== 'lim') return p === 'staff' ? !m || m.access !== 'normal' : true; return p !== 'staff' && (m.privs || []).includes(p); };
+KS.privOf = t => ['sale', 'quote', 'payment', 'purchase', 'voucher', 'mileage'].includes(t) ? 'money' : t === 'contact' ? 'contacts' : KS.T[t]?.cfg || t === 'settings' ? 'prefs' : 'shoots';
+})();
