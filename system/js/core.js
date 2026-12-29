@@ -1,6 +1,6 @@
 /* کارۆش سیستەم - بنەما: یارمەتیدەرەکان، بەروار، پارە، و کۆگای داتای ناو ئامێر */
 'use strict';
-const KS = window.KS = { V: '1.3.0' };
+const KS = window.KS = { V: '1.3.1' };
 KS.uid = () => { const a = crypto.getRandomValues(new Uint8Array(9)); return Date.now().toString(36) + [...a].map(x => (x % 36).toString(36)).join(''); };
 KS.token = () => [...crypto.getRandomValues(new Uint8Array(20))].map(x => x.toString(16).padStart(2, '0')).join('');
 KS.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -64,19 +64,35 @@ const DB = KS.db = {
   async open(name = 'karosh') {
     try {
       this.idb = await new Promise((ok, no) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => { r.result.createObjectStore('rec', { keyPath: 'id' }); r.result.createObjectStore('meta'); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-      const all = await this.req('rec', 'readonly', s => s.getAll());
-      all.forEach(r => this.put(r));
-      (await this.meta('dirty') || []).forEach(x => this.dirty.add(x));
+      await this.load();
     } catch (e) { console.warn('IndexedDB', e); this.idb = null; }
   },
+  /* کردنەوەی خێرا: «snap» وێنەیەکی هەموو تۆمارەکانە بە چەند دەقێک، چونکە خوێندنەوەی دەیان هەزار تۆمار یەک بە یەک لە مۆبایل خاوە.
+     ['c', id] ئەو تۆمارانەن کە دوای وێنەکە گۆڕاون، ['p', n] بەشەکانی یەکەم داگرتنن کە هێشتا تەواو نەبووە */
+  rng: k => IDBKeyRange.bound([k], [k, []]),
+  async load() {
+    const [snap, ch, parts, dirty] = await Promise.all([this.meta('snap'), ...['c', 'p'].map(k => this.req('meta', 'readonly', s => s.getAll(this.rng(k)))), this.meta('dirty')]);
+    const newer = r => { const o = this.map.get(r.id); if (!o || r.u >= o.u) this.put(r); }; this.nc = ch.length;
+    if (snap) try { snap.parts.forEach(x => JSON.parse(x).forEach(r => this.put(r))); this.snapId = snap.id; } catch (e) { console.warn('snap', e); this.map.clear(); this.by = {}; await this.req('meta', 'readwrite', s => { s.delete('snap'); s.delete('seq2'); return s.delete('seq'); }); }
+    if (!this.snapId) (await this.req('rec', 'readonly', s => s.getAll())).forEach(r => this.put(r));
+    parts.forEach(x => JSON.parse(x).forEach(newer)); ch.forEach(newer);
+    for (const id of dirty || []) { this.dirty.add(id); if (this.snapId) { const r = await this.req('rec', 'readonly', s => s.get(id)); if (r) newer(r); } }
+  },
+  /* وێنەکە تەنیا کاتێک دەنووسرێت کە پەڕەیەکی تری هەمان ئامێر نوێتری نەنووسیبێت */
+  snap(seq) {
+    if (!this.idb) return Promise.resolve(false); const id = KS.uid(), all = [...this.map.values()], parts = []; for (let i = 0; i < all.length; i += 2000) parts.push(JSON.stringify(all.slice(i, i + 2000)));
+    return new Promise(ok => { let wrote = false; const tx = this.idb.transaction('meta', 'readwrite'), s = tx.objectStore('meta'), old = s.get('snap'); old.onsuccess = () => { if (old.result && old.result.id !== this.snapId) return; wrote = true; s.put({ id, parts }, 'snap'); s.delete(this.rng('p')); if (seq) s.put(seq, 'seq2'); const c = s.openCursor(this.rng('c')); c.onsuccess = () => { const k = c.result; if (!k) return; if ((this.map.get(k.value.id)?.u || 0) >= k.value.u) k.delete(); k.continue(); }; };
+      tx.oncomplete = () => { if (wrote) { this.snapId = id; this.nc = 0; } ok(wrote); }; tx.onerror = tx.onabort = () => ok(false); });
+  },
+  tidy() { if (this.nc > 1500 || (!this.snapId && this.map.size > 3000)) { this.nc = 0; clearTimeout(this.tt); this.tt = setTimeout(() => (window.requestIdleCallback || (f => f()))(() => this.snap()), 2500); } },
   req(st, mode, f) { return new Promise((ok, no) => { const tx = this.idb.transaction(st, mode); const r = f(tx.objectStore(st)); mode === 'readonly' ? (r.onsuccess = () => ok(r.result)) : (tx.oncomplete = () => ok(r && r.result)); tx.onerror = tx.onabort = () => no(tx.error); }); },
   meta(k, v) { if (!this.idb) return Promise.resolve(null); return v === undefined ? this.req('meta', 'readonly', s => s.get(k)) : this.req('meta', 'readwrite', s => s.put(v, k)); },
   put(r) { const o = this.map.get(r.id); this.map.set(r.id, r); if (o && o.t !== r.t && this.by[o.t]) this.by[o.t].delete(r.id); (this.by[r.t] ??= new Map())[r.del ? 'delete' : 'set'](r.id, r); },
   get(id) { const r = id && this.map.get(id); return r && !r.del ? r : null; },
   all(t) { return this.by[t] ? [...this.by[t].values()] : []; },
   persist(recs) {
-    if (!this.idb) { KS.toast && KS.toast(_t('داتا لەم وێبگەڕەدا هەڵناگیرێت'), 'bad'); return Promise.resolve(); }
-    return new Promise(ok => { const tx = this.idb.transaction(['rec', 'meta'], 'readwrite'); const s = tx.objectStore('rec'); recs.forEach(r => s.put(r)); tx.objectStore('meta').put([...this.dirty], 'dirty'); tx.oncomplete = ok; tx.onerror = tx.onabort = () => { KS.toast && KS.toast(_t('هەڵگرتن سەرکەوتوو نەبوو. بۆشایی ئامێرەکە بپشکنە'), 'bad'); ok(); }; });
+    if (!this.idb) { KS.toast && KS.toast(_t('داتا لەم وێبگەڕەدا هەڵناگیرێت'), 'bad'); return Promise.resolve(false); }
+    this.nc = (this.nc || 0) + recs.length; return this.last = new Promise(ok => { const tx = this.idb.transaction(['rec', 'meta'], 'readwrite'); const s = tx.objectStore('rec'), m = tx.objectStore('meta'); recs.forEach(r => { s.put(r); m.put(r, ['c', r.id]); }); m.put([...this.dirty], 'dirty'); tx.oncomplete = () => ok(true); tx.onerror = tx.onabort = () => { KS.toast && KS.toast(_t('هەڵگرتن سەرکەوتوو نەبوو. بۆشایی ئامێرەکە بپشکنە'), 'bad'); ok(false); }; });
   },
   /* save: یەک یان چەند تۆمار بەیەکەوە. step=false واتە ناچێتە لیستی گەڕانەوە */
   save(recs, o = {}) {
@@ -94,9 +110,11 @@ const DB = KS.db = {
   revert() { const b = this.undo.pop(); if (!b) return false; const seen = new Set(), out = []; b.forEach(([id, r]) => { if (seen.has(id)) return; seen.add(id); const c = this.map.get(id); out.push(r ? r : { id, t: c.t, cr: c.cr, del: 1 }); }); this.save(out, { undo: false }); return true; },
   /* لە هەورەوە هاتووە: تەنیا ئەگەر نوێتر بێت */
   merge(recs) { const ch = []; recs.forEach(r => { const o = this.map.get(r.id); if (!o || r.u > o.u) { this.put(r); this.dirty.delete(r.id); ch.push(r); } }); if (ch.length) { this.persist(ch); this.emit(ch, true); } return ch.length; },
+  /* بەشێکی یەکەم داگرتن: وەک یەک دەق هەڵدەگیرێت، زۆر خێراترە لە تۆمار بە تۆمار */
+  part(recs, n, cov) { recs.forEach(r => { const o = this.map.get(r.id); if (!o || r.u > o.u) { this.put(r); this.dirty.delete(r.id); } }); return this.idb ? this.req('meta', 'readwrite', s => { s.put(JSON.stringify(recs), ['p', n]); return s.put(cov, 'cov'); }).catch(() => {}) : null; },
   clean(ids) { ids.forEach(i => this.dirty.delete(i)); if (this.idb) this.meta('dirty', [...this.dirty]); },
   emit(recs, remote) { this.subs.forEach(f => f(recs, remote)); },
-  async wipe() { this.map.clear(); this.by = {}; this.undo = []; this.dirty.clear(); if (this.idb) { await this.req('rec', 'readwrite', s => s.clear()); await this.req('meta', 'readwrite', s => s.clear()); } }
+  async wipe() { this.map.clear(); this.by = {}; this.undo = []; this.dirty.clear(); this.snapId = null; clearTimeout(this.tt); if (this.idb) { await this.req('rec', 'readwrite', s => s.clear()); await this.req('meta', 'readwrite', s => s.clear()); } }
 };
 KS.SDEF = { id: 'settings', t: 'settings', biz: _t('کارۆش'), currency: 'IQD', numerals: 'latn', weekStart: 1, clock: 12, dateFmt: 'mdy', v13: 1, hideQ: ['s-tm', 's-post', 's-done', 's-canc', 'i-cr'], dayStart: '09:00', dayEnd: '21:00', offDays: [5], fy: 1, invPre: 'P-', invNo: 1, quotePre: 'N-', quoteNo: 1, shootPre: 'G-', shootNo: 1, buyPre: 'X-', buyNo: 1, taxOn: false, taxName: _t('باج'), taxRate: 0, taxIncl: false, kmRate: 250, clientLang: KS_I.ui, invDays: 7 };
 KS.S = () => DB.map.get('settings') || KS.SDEF;
