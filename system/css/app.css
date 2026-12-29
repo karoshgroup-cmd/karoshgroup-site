@@ -100,4 +100,6 @@ input:not([type=checkbox],[type=radio],[type=color]),select,textarea{width:100%;
 .chart .ax{direction:rtl}.tbl .sum small,.tbl .grp small{display:block;font-weight:400}.th{display:grid;justify-items:center;align-content:center}.th.now b{margin:0;padding:0 8px}
 @media(max-width:560px){.chart .ax{font-size:17px}.calbar .seg{width:100%}.calbar .seg button{flex:1}.calbar h2{font-size:15px}.calbar{gap:8px}}
 @media(max-width:700px){.links .lrow{flex-wrap:wrap}}
-.tbl td select{min-width:150px}
+select.ord{display:block;width:auto;min-height:32px;padding:2px 8px;margin-top:6px;font-size:13px}
+[dir=ltr] .chartbox{direction:ltr}[dir=ltr] .chart .ax{direction:ltr}
+.sfoot{display:flex;flex-wrap:wrap}.sfoot #sync{flex:1}.sfoot button{width:auto}.sfoot button:last-child:not(#sync){width:100%}.sfoot #sync{order:-1}
