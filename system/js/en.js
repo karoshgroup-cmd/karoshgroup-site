@@ -1707,6 +1707,10 @@ window.KS_EN = {
 "داواکراو": "Placed",
 "بەرواری ناردنی کاڵا": "Dispatch Date",
 "داواکارییەکانی گرتن": "Requests",
-"وەسف": "Description"
+"وەسف": "Description",
+"گۆڕینی لیستەکان…": "Edit List…",
+"{} کاڵا": "{0} products",
+"لیستێک بکەرەوە بۆ زیادکردن و گۆڕینی کاڵا و نرخەکانی.": "Open a list to add or change its products and prices.",
+"دەرکردنی گەڕاندنەوە": "Issue Credit"
 };
 window.KS_TOK = {"ناوی_کڕیار":"client_name","ناوی_تەواوی_کڕیار":"client_full_name","نازناوی_کڕیار":"client_title","مۆبایلی_کڕیار":"client_mobile","ئیمەیڵی_کڕیار":"client_email","ناونیشانی_کڕیار":"client_address","شاری_کڕیار":"client_city","ناوی_سەرگروپ":"group_head","ناوی_گرتن":"shoot_name","جۆری_گرتن":"shoot_type","بەرواری_گرتن":"shoot_date","کاتی_گرتن":"shoot_time","شوێنی_گرتن":"shoot_location","ژمارەی_گرتن":"shoot_number","بەستەری_گەلەری":"gallery_link","وشەی_گەلەری":"gallery_password","ڕۆژ_ماوە_بۆ_گرتن":"days_to_shoot","داواکارییەکانی_گرتن":"shoot_requests","خشتەی_ڕۆژ":"day_schedule","بەرواری_چاوپێکەوتن":"appointment_date","کاتی_چاوپێکەوتن":"appointment_time","شوێنی_چاوپێکەوتن":"appointment_location","بەستەری_چاوپێکەوتن":"appointment_link","ژمارەی_پسوولە":"invoice_number","کۆی_پسوولە":"invoice_total","بڕی_دراو":"amount_paid","بڕی_ماوە":"amount_due","قیستی_داهاتوو":"next_instalment","وادەی_پارەدان":"due_date","بڕگەکانی_پسوولە":"invoice_items","کۆی_نرخنامە":"quote_total","ژمارەی_نرخنامە":"quote_number","ناوی_کارەکەم":"business_name","مۆبایلی_کارەکەم":"business_mobile","ناونیشانی_کارەکەم":"business_address","زانیاری_پارەدان":"payment_details","بەرواری_ئەمڕۆ":"today_date","بەستەری_فۆرم":"form_link"};
