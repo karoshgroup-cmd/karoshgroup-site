@@ -103,3 +103,5 @@ input:not([type=checkbox],[type=radio],[type=color]),select,textarea{width:100%;
 select.ord{display:block;width:auto;min-height:32px;padding:2px 8px;margin-top:6px;font-size:13px}
 [dir=ltr] .chartbox{direction:ltr}[dir=ltr] .chart .ax{direction:ltr}
 .sfoot{display:flex;flex-wrap:wrap}.sfoot #sync{flex:1}.sfoot button{width:auto}.sfoot button:last-child:not(#sync){width:100%}.sfoot #sync{order:-1}
+/* هێنانی داتا لە Light Blue */
+.lb>*+*{margin-top:14px}.lbf{border:1px solid var(--ln);border-radius:var(--r);padding:10px 14px}.lbr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.lbr b{overflow-wrap:anywhere}.lbr select{width:auto;flex:0 1 230px;min-width:0}.lbf details{margin-top:8px}.lbf summary{cursor:pointer;color:var(--mut);padding:6px 0}.lbo{display:flex;flex-wrap:wrap;gap:12px}.lbo label{display:grid;gap:5px;flex:1 1 240px}.lbc{display:flex;gap:9px;align-items:center}.lbw{color:var(--bad)}.lbh{padding-inline-start:20px}.lbh li+li{margin-top:6px}.lbt{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-inline:0}.lbt dt{color:var(--mut);font-size:13px}.lbt dd{margin:0;font-weight:700;font-size:18px}

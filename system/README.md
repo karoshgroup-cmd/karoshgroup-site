@@ -12,3 +12,7 @@
 1. `db/001_karosh_system.sql` لە پڕۆژە نوێیەکەی Supabase جێبەجێ بکە.
 2. داتای خشتەکانی schema ی `ks` بگوازەوە.
 3. ناونیشان و کلیلی گشتی لە `config.js` بگۆڕە، و هەمان ناونیشان لە دێڕی `Content-Security-Policy` ی `index.html` و `portal.html`.
+
+## هێنانی داتا لە Light Blue
+
+ڕێکخستنەکان، داتا و پاراستن، «هێنانی داتا لە Light Blue». فایلە CSV یەکانی `Records > Export > Records…` و `Records > Export > Financial Information` پێکەوە هەڵبژێرە. فایلەکان تەنیا لە وێبگەڕەکەدا دەخوێنرێنەوە. هەرگیز داتای کڕیار مەخە ناو ئەم کۆگایە.
