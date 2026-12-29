@@ -41,7 +41,16 @@ KS.typeColor = n => KS.TYC.find(x => x[0].test(n || ''))?.[1];
 /* ڕەنگەکانی وەشانی 1.3.0 دەگۆڕدرێن بۆ ڕەنگە تەواوەکان، تەنیا ئەگەر کەسەکە خۆی نەیگۆڕیبن */
 const OLDC = { '#a3202f': '#ba384b', '#7b7f87': '#999999', '#5d9b1f': '#6fb73e', '#7d3a24': '#9d5631' };
 KS.recolor = () => { if (KS.S().v132 || !KS.db.map.has('settings')) return; KS.db.tx(() => { KS.db.save(all('shootType').filter(y => OLDC[y.color] === KS.typeColor(y.name) && OLDC[y.color]).map(y => ({ ...y, color: OLDC[y.color] }))); KS.setS({ v132: 1 }); }); KS.db.undo = []; };
-KS.upgrade = () => { up13(); KS.recolor(); };
+KS.upgrade = () => { up13(); KS.recolor(); up151(); };
+/* وەشانی 1.5.1: لیستەکانی نرخی لایت بلوو، و ئەو فرۆشانەی کە لەوێ هێشتا پسوولەیان بۆ نەکرابوو */
+const LBPL = [['baby shower', /baby ?shower/i], ['family + kids', /famil|kids/i], ['gradution', /grad/i], ['Newborns', /new ?born/i], ['print', null], ['reklam+Event services', /reklam|event/i], ['wedding', /wedding/i]];
+const SAMPLE = [500000, 1200000, 75000, 100000, 200000, 60000, 75000];
+const up151 = () => { if (KS.S().v151 || !KS.db.map.has('settings') || !all('sale').some(r => r.imp)) return; KS.db.tx(() => {
+  const nm = s => KS.norm(s).replace(/\s/g, ''), by = Object.fromEntries(LBPL.map(([n], i) => { const f = all('priceList').find(p => nm(p.name) === nm(n)); return [n, (f || KS.db.save({ ...KS.blank('priceList', { name: n, products: [] }), id: 'lbpl-' + i })).id]; }));
+  const smp = all('priceList').find(p => /نموونەن|sample prices/.test(p.name) && (p.products || []).map(x => +x.price).join() === SAMPLE.join());
+  if (smp) { KS.db.save(['sale', 'quote', 'shoot', 'shootType'].flatMap(t => all(t).filter(r => r.priceList === smp.id).map(r => ({ ...r, priceList: undefined })))); KS.db.del([smp.id]); if (!KS.def('priceList')) KS.db.save({ ...get(by['family + kids']), def: true }); }
+  KS.db.save(all('shootType').filter(y => !get(y.priceList)).map(y => { const x = LBPL.find(z => z[1]?.test(y.name || '')); return x && { ...y, priceList: by[x[0]] }; }).filter(Boolean));
+  KS.db.save(all('sale').filter(r => r.imp && r.invDate && !r.ref).map(r => ({ ...r, invDate: '' }))); KS.setS({ v151: 1 }); }); KS.db.undo = []; };
 const up13 = () => { const s = KS.S(); if (s.v13 || !KS.db.map.has('settings')) return; KS.db.tx(() => { const L = all('layout'), x = { v13: 1, weekStart: 1, clock: 12, dateFmt: 'mdy' }; if (s.fy === 1 && all('sale').some(r => r.imp)) x.fy = 7; if (L.length) x.lay = KS.db.save({ ...DLAY(), id: 'layout-columns' }).id; KS.db.save(all('shootType').map(y => ({ ...y, color: KS.typeColor(y.name) || y.color })).filter(y => y.color !== get(y.id).color)); KS.db.save(all('sale').filter(r => r.imp && (r.items || []).some(i => i.order === 'ordered')).map(r => ({ ...r, items: r.items.map(i => i.order === 'ordered' ? { ...i, order: 'todo' } : i) }))); KS.setS(x); }); KS.db.undo = []; };
 
 /* ---------- ڕۆژژمێر ---------- */

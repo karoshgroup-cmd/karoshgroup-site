@@ -1,6 +1,6 @@
 /* کارۆش سیستەم - بنەما: یارمەتیدەرەکان، بەروار، پارە، و کۆگای داتای ناو ئامێر */
 'use strict';
-const KS = window.KS = { V: '1.5.0' };
+const KS = window.KS = { V: '1.5.1' };
 KS.uid = () => { const a = crypto.getRandomValues(new Uint8Array(9)); return Date.now().toString(36) + [...a].map(x => (x % 36).toString(36)).join(''); };
 KS.token = () => [...crypto.getRandomValues(new Uint8Array(20))].map(x => x.toString(16).padStart(2, '0')).join('');
 KS.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -123,5 +123,5 @@ KS.SDEF = { id: 'settings', t: 'settings', biz: _t('کارۆش'), currency: 'IQD
 KS.S = () => DB.map.get('settings') || KS.SDEF;
 KS.setS = p => DB.save({ ...KS.SDEF, ...KS.S(), ...p }, { undo: false });
 /* ئەگەر ژمارە کۆنەکان تەنیا ژمارەن (وەک 017115) و پێشگرەکە نەگۆڕدراوە، ژمارەکانی نوێ لەوانەوە بەردەوام دەبن */
-KS.nextNo = k => { const s = KS.S(), pre = s[k + 'Pre'] || '', tt = { inv: 'sale', buy: 'purchase' }[k] || k; if (pre === KS.SDEF[k + 'Pre']) { let n = 0, w = 0, c = 0; DB.all(tt).forEach(r => { if (r.imp && /^\d{1,9}$/.test(r.ref || '')) c++; if (/^\d{1,9}$/.test(r.ref || '') && +r.ref > n) { n = +r.ref; w = r.ref.length; } }); if (c) return String(n + 1).padStart(w, '0'); }
+KS.nextNo = k => { const s = KS.S(), pre = s[k + 'Pre'] || '', tt = { inv: 'sale', buy: 'purchase' }[k] || k; if (!pre || pre === KS.SDEF[k + 'Pre']) { let n = 0, w = 0, c = 0; DB.all(tt).forEach(r => { if (r.imp && /^\d{1,9}$/.test(r.ref || '')) c++; if (/^\d{1,9}$/.test(r.ref || '') && +r.ref > n) { n = +r.ref; w = r.ref.length; } }); if (c) return String(n + 1).padStart(w, '0'); }
   let n = s[k + 'No'] || 1; const used = new Set(['sale', 'quote', 'shoot', 'purchase'].flatMap(t => DB.all(t).map(r => r.ref))); while (used.has(pre + String(n).padStart(4, '0'))) n++; KS.setS({ [k + 'No']: n + 1 }); return pre + String(n).padStart(4, '0'); };

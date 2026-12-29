@@ -86,7 +86,9 @@ const T = KS.T = {
     F('invPre', _t('پێشگری ژمارەی پسوولە')), F('invNo', _t('ژمارەی پسوولەی داهاتوو'), 'num'), F('quotePre', _t('پێشگری نرخنامە')), F('quoteNo', _t('ژمارەی نرخنامەی داهاتوو'), 'num'), F('shootPre', _t('پێشگری گرتن')), F('shootNo', _t('ژمارەی گرتنی داهاتوو'), 'num')] }
 };
 KS.PRIVS = [['contacts', _t('کڕیاران')], ['shoots', _t('گرتن، ڕۆژژمێر و کار')], ['edit', _t('زیادکردن و گۆڕین')], ['money', _t('دارایی')], ['reports', _t('ڕاپۆرت و چارت')], ['prefs', _t('ڕێکخستنەکان')]];
-KS.shootName = r => { const c = KS.db.get(r.people?.[0]?.contact), ty = KS.db.get(r.shootType); return [ty?.name, c && T.contact.title(c)].filter(Boolean).join(' - ') || _t('گرتنی نوێ'); };
+/* ناوی گرتن: یەکەم ناوی کڕیار، پاشان جۆرەکە، وەک «x's newborn». بۆ ناوی کوردی: «ناو - جۆر» */
+const TYN = [[/^new ?borns?$/i, 'newborn'], [/^weddings?$/i, 'wedding'], [/^events?\b/i, 'event']];
+KS.shootName = r => { const c = KS.db.get(r.people?.[0]?.contact), ty = KS.db.get(r.shootType)?.name?.trim(), n = c && T.contact.title(c).trim(), k = ty && (TYN.find(x => x[0].test(ty))?.[1] || ty); return n && k ? (/[a-z0-9.)]$/i.test(n) ? n + "'s " + k : n + ' - ' + k) : n || k || _t('گرتنی نوێ'); };
 KS.linkName = r => { const c = KS.db.get(r.contact), s = KS.db.get(r.shoot); return c ? T.contact.title(c) : s ? T.shoot.title(s) : ''; };
 KS.payWho = r => KS.title(KS.db.get(r.contact)) || KS.title(KS.db.get(r.sale) || KS.db.get(r.purchase)) || String(r.notes || '').split('\n')[0];
 KS.title = r => r ? T[r.t].title(r) : '';
