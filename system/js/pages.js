@@ -41,7 +41,7 @@ KS.typeColor = n => KS.TYC.find(x => x[0].test(n || ''))?.[1];
 /* ڕەنگەکانی وەشانی 1.3.0 دەگۆڕدرێن بۆ ڕەنگە تەواوەکان، تەنیا ئەگەر کەسەکە خۆی نەیگۆڕیبن */
 const OLDC = { '#a3202f': '#ba384b', '#7b7f87': '#999999', '#5d9b1f': '#6fb73e', '#7d3a24': '#9d5631' };
 KS.recolor = () => { if (KS.S().v132 || !KS.db.map.has('settings')) return; KS.db.tx(() => { KS.db.save(all('shootType').filter(y => OLDC[y.color] === KS.typeColor(y.name) && OLDC[y.color]).map(y => ({ ...y, color: OLDC[y.color] }))); KS.setS({ v132: 1 }); }); KS.db.undo = []; };
-KS.upgrade = () => { up13(); KS.recolor(); up151(); };
+KS.upgrade = () => { up13(); KS.recolor(); up151(); up152(); };
 /* وەشانی 1.5.1: لیستەکانی نرخی لایت بلوو، و ئەو فرۆشانەی کە لەوێ هێشتا پسوولەیان بۆ نەکرابوو */
 const LBPL = [['baby shower', /baby ?shower/i], ['family + kids', /famil|kids/i], ['gradution', /grad/i], ['Newborns', /new ?born/i], ['print', null], ['reklam+Event services', /reklam|event/i], ['wedding', /wedding/i]];
 const SAMPLE = [500000, 1200000, 75000, 100000, 200000, 60000, 75000];
@@ -51,6 +51,16 @@ const up151 = () => { if (KS.S().v151 || !KS.db.map.has('settings') || !all('sal
   if (smp) { KS.db.save(['sale', 'quote', 'shoot', 'shootType'].flatMap(t => all(t).filter(r => r.priceList === smp.id).map(r => ({ ...r, priceList: undefined })))); KS.db.del([smp.id]); if (!KS.def('priceList')) KS.db.save({ ...get(by['family + kids']), def: true }); }
   KS.db.save(all('shootType').filter(y => !get(y.priceList)).map(y => { const x = LBPL.find(z => z[1]?.test(y.name || '')); return x && { ...y, priceList: by[x[0]] }; }).filter(Boolean));
   KS.db.save(all('sale').filter(r => r.imp && r.invDate && !r.ref).map(r => ({ ...r, invDate: '' }))); KS.setS({ v151: 1 }); }); KS.db.undo = []; };
+/* وەشانی 1.5.2: کاڵاکانی لیستەکانی نرخ (بە هەزار دینار)، تەنیا بۆ ئەو لیستانەی کە هێشتا بەتاڵن */
+const LBPR = {
+  'baby shower': [['vdio rell', 35], ['vdio rel vip', 75], ['jampo', 10]],
+  gradution: [['offer 1 album a4 + 11 wena +rell', 95], ['offer vip 13wena+rell + album30x45', 180], ['3 offer 8 wena', 75], ['clip rell', 95], ['rell mobile', 35], ['4 offer 5 wena', 45], ['discount', 0], ['soft+edit', 9], ['super graduation', 145], ['6 jampo +rell', 50]],
+  Newborns: [['soft + edit + jampo', 10], ['soft', 7], ['album 1 sale', 155], ['only prent jampo', 1], ['edit', 2], ['dicount', 0], ['softt+edit', 9]],
+  print: [['jampo kaps', 15], ['a4 kaps', 20], ['a3 kaps', 30], ['40x60', 45], ['50x75', 60], ['60x90', 75], ['a4 preint', 15], ['a3 print', 25], ['40x60 Print', 35], ['50x75 Print', 50], ['60x90 Print', 60]],
+  'reklam+Event services': [['reklam standard', 220], ['reklam vip', 350], ['reklam full vip + drone', 1500], ['discount', 0], ['vedio', 100], ['photo', 75]],
+  wedding: [['album 30x45', 15], ['album 30x60', 21], ['album 40x60', 29], ['super hafla', 145], ['Wedding photography: gold package', 1160], ['Wedding photography: bronze package', 300], ['Wedding photography: selver package', 560], ['clip', 145], ['vip clip', 200], ['jampo wedding', 10], ['vedio', 145], ['discount', 0], ['soft+edit', 9], ['album+clip+photo+vedio', 600]] };
+const up152 = () => { if (KS.S().v152 || !KS.S().v151) return; const nm = s => KS.norm(s).replace(/\s/g, ''); KS.db.tx(() => {
+  Object.entries(LBPR).forEach(([n, L]) => { const p = all('priceList').find(x => nm(x.name) === nm(n)); if (p && !(p.products || []).length) KS.db.save({ ...p, products: L.map(([name, x]) => ({ cat: '', name, price: x * 1000 })) }); }); KS.setS({ v152: 1 }); }); KS.db.undo = []; };
 const up13 = () => { const s = KS.S(); if (s.v13 || !KS.db.map.has('settings')) return; KS.db.tx(() => { const L = all('layout'), x = { v13: 1, weekStart: 1, clock: 12, dateFmt: 'mdy' }; if (s.fy === 1 && all('sale').some(r => r.imp)) x.fy = 7; if (L.length) x.lay = KS.db.save({ ...DLAY(), id: 'layout-columns' }).id; KS.db.save(all('shootType').map(y => ({ ...y, color: KS.typeColor(y.name) || y.color })).filter(y => y.color !== get(y.id).color)); KS.db.save(all('sale').filter(r => r.imp && (r.items || []).some(i => i.order === 'ordered')).map(r => ({ ...r, items: r.items.map(i => i.order === 'ordered' ? { ...i, order: 'todo' } : i) }))); KS.setS(x); }); KS.db.undo = []; };
 
 /* ---------- ڕۆژژمێر ---------- */
