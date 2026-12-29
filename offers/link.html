@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لینک بۆ کلاینت</title><meta name="robots" content="noindex"><link rel="icon" href="assets/icon-192.png"><link rel="stylesheet" href="app.css">
+<style>main{max-width:560px;margin:auto}header{text-align:center}header img{width:120px;height:auto}select{display:block;width:100%;min-height:48px;padding:0 10px;border:2px solid #8b8f96;border-radius:6px;background:#fff;font:inherit}.ft{position:static;border:0;padding:12px 0}</style></head>
+<body><header><img src="assets/logo.png" alt="Karosh Agency"><h1>لینک بۆ کلاینت</h1><p class="sub">ناوی کلاینتەکە بنووسە، لینکێکی تایبەت بە ناوی ئەوەوە دروست دەبێت.</p></header>
+<main>
+<label class="fld" for="c">ناوی کلاینت<input id="c" maxlength="40" autocomplete="off"></label>
+<label class="fld" for="b">بوجەی سەرەتا بە دۆلار <small>(دڵخوازە)</small><input id="b" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+<label class="fld" for="l">زمان<select id="l"><option value="ckb">کوردی</option><option value="ar">العربية</option><option value="en">English</option></select></label>
+<div class="pv" id="out" dir="ltr"></div>
+<div class="ft"><a class="hot" id="wa" target="_blank" rel="noopener">ناردن بە واتسئاپ</a><button class="ln" id="cp" type="button">کۆپیکردنی لینک</button><a class="ln" id="op" target="_blank" rel="noopener">بینینی لینکەکە</a></div>
+</main>
+<script>{
+const $=i=>document.getElementById(i);
+const HI={ckb:['سڵاو','ئەمە ئۆفەرەکانی کارۆش ئەجێنسییە. بوجەکەتان دیاری بکەن و ئۆفەری گونجاو هەڵبژێرن:'],ar:['مرحباً','هذه عروض وكالة كاروش. حددوا ميزانيتكم واختاروا العرض المناسب:'],en:['Hello','These are the Karosh Agency offers. Set your budget and choose what suits you:']};
+const digits=s=>s.replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,'');
+let url='';
+function go(){const c=$('c').value.trim(),b=+digits($('b').value),l=$('l').value,u=new URL('./',location.href);u.search='';
+if(c)u.searchParams.set('c',c);if(b)u.searchParams.set('b',b);u.searchParams.set('l',l);url=u.href;$('out').textContent=url;$('op').href=url;$('cp').textContent='کۆپیکردنی لینک';
+$('wa').href='https://wa.me/?text='+encodeURIComponent(HI[l][0]+(c?' '+c:'')+(l==='en'?', ':'، ')+HI[l][1]+'\n'+url)}
+for(const i of['c','b','l'])$(i).addEventListener('input',go);
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('cp').textContent='کۆپی کرا'}catch{$('cp').textContent='کۆپی نەکرا، لینکەکە لە سەرەوە هەڵبژێرە'}};
+go()}</script></body></html>

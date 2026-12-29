@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ئۆفەرەکانی کارۆش ئەجێنسی</title>
+<meta name="claude:search" content="An offer picker for Karosh Agency, a media agency. A client sets a budget on a rising orange arrow, sees the monthly social media packages and one-time shoots that fit it, opens full details, chooses, and sends the choice by WhatsApp. Kurdish, Arabic and English, black and white with orange. Price calculator, package builder, quote request.">
+<meta name="description" content="بوجەکەتان دیاری بکەن و ئۆفەری گونجاو هەڵبژێرن.">
+<meta property="og:title" content="ئۆفەرەکانی کارۆش ئەجێنسی">
+<meta property="og:description" content="بوجەکەتان دیاری بکەن و ئۆفەری گونجاو هەڵبژێرن.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="split">
+<header>
+  <div class="top"><img src="assets/logo.png" alt="Karosh Agency" width="504" height="381"><nav id="langs" aria-label="Language"></nav></div>
+  <p id="for" hidden></p>
+  <h1 data-t="h1"></h1>
+  <div class="amount" dir="ltr"><button id="minus" type="button">−</button><label dir="ltr"><span>$</span><input id="budget" inputmode="numeric" autocomplete="off" maxlength="6"></label><button id="plus" type="button">+</button></div>
+  <div class="arrow" dir="ltr"><svg id="arrow" viewBox="0 0 600 190" aria-hidden="true"></svg><input id="slide" type="range" min="50" max="1500" step="50"></div>
+  <div id="quick" dir="ltr"></div>
+  <p class="sub" data-t="sub"></p>
+</header>
+<main>
+  <div id="kinds" role="group"></div>
+  <section><h2 id="mh"></h2><div id="match" aria-live="polite"></div></section>
+  <section><h2 data-t="all"></h2><p class="sub" data-t="alls"></p><div id="all"></div></section>
+  <section class="how"><h2 data-t="how"></h2><ol id="steps"></ol></section>
+  <footer><p><span data-t="tel"></span> <a id="tel" dir="ltr"></a></p><p><span data-t="ig"></span> <a id="ig" dir="ltr" target="_blank" rel="noopener"></a></p></footer>
+</main>
+</div>
+<div id="dock" hidden><div><b id="dt"></b><small id="ds"></small></div><button id="go" type="button" class="hot" data-t="send"></button></div>
+<dialog id="sheet" aria-labelledby="st"><div id="body"></div></dialog>
+<script src="offers.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
