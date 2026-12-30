@@ -194,5 +194,7 @@ body.app:has(#main>.lbp,#main>.lb1,#main>.calp) .topb{display:none}main.fill,mai
 .fpic .btns{display:flex;flex-wrap:wrap;gap:8px}.menu .tick~.pri{justify-content:center;font-weight:600}
 .zoom{display:grid;place-items:center}.zoom img{max-width:100%;max-height:72vh}.zoom .sml{width:min(100%,360px)}
 /* هەڵبژێردراو و مێنیوی کلیکی ڕاست */
-.srow{-webkit-touch-callout:none}.lk.srow,.lrow.srow,tr.srow,.vr.srow{-webkit-user-select:none;user-select:none}.lk.picked,.lk.picked:hover,.lrow.picked,.vr.picked,.vr.picked:hover,li.picked,.dayo .picked,tr.picked td,tr.picked:hover td{background:var(--acs)!important}.chipv.picked{outline:2px solid var(--ac);outline-offset:1px}.cx{box-shadow:inset 0 0 0 2px var(--ac)}
+.srow{-webkit-touch-callout:none}.lk.srow,.lrow.srow,tr.srow,.vr.srow{-webkit-user-select:none;user-select:none}.lk.picked,.lk.picked:hover,.lrow.picked,.vr.picked,.vr.picked:hover,li.picked,.dayo .picked,tr.picked td,tr.picked:hover td{background:var(--acs)!important}.chipv.picked{outline:2px solid var(--ac);outline-offset:-2px}.cx{box-shadow:inset 0 0 0 2px var(--ac)}
 .menu .ni{padding-inline-start:41px!important}
+.daygo{padding:4px 8px 0}.daygo .btn{width:100%;justify-content:center}
+.pbar2 .ib{width:34px!important;padding:0}.pbar2{gap:5px}.pbar2 select{min-width:76px;flex:1}
