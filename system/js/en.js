@@ -1820,6 +1820,22 @@ window.KS_EN = {
 "هەڵبژاردەکانی فۆڵدەر": "Folder options",
 "دروستکردنی فۆڵدەر تەنیا لە Edge یان Chrome لەسەر کۆمپیتەر کار دەکات.": "Creating folders only works in Edge or Chrome on a computer.",
 "هیچ وێنەیەک بۆ ئەم گرتنە نەهێنراوە.": "You haven't imported any pictures for this shoot.",
-"لە مێنیوی تەنیشت شوێنی فۆڵدەرەوە دەتوانیت وێنە بهێنیت.": "You can import pictures from the menu next to the folder path, above."
+"لە مێنیوی تەنیشت شوێنی فۆڵدەرەوە دەتوانیت وێنە بهێنیت.": "You can import pictures from the menu next to the folder path, above.",
+"ئەگەر فۆڵدەرەکە نەکرایەوە، لە مێنیوی ⚙ «ڕێکخستنی کردنەوە لە ویندۆز» هەڵبژێرە.": "If the folder did not open, choose “Windows opening setup” from the ⚙ menu.",
+"کردنەوەی فۆڵدەر لە ویندۆز": "Open folders in Windows",
+"ئەم فایلە دابەزێنە و یەک جار دووکلیکی لێ بکە. تەنیا یەک جار لەسەر هەر کۆمپیتەرێک پێویستە.": "Download this file and double-click it once. It is needed only once on each computer.",
+"دابەزاندنی فایلی ڕێکخستن": "Download setup file",
+"ئەگەر Edge ڕێگەی نەدا، «Keep» هەڵبژێرە. ئەگەر ویندۆز پەیامی شین پیشان دا، «More info» و پاشان «Run anyway».": "If Edge blocks it, choose “Keep”. If Windows shows a blue message, choose “More info”, then “Run anyway”.",
+"ناونیشانی تەواوی فۆڵدەری «{}» بنووسە. لە پەنجەرەی ویندۆز کلیک لە شریتی ناونیشان بکە و کۆپیی بکە.": "Enter the full address of the folder “{0}”. In the Windows folder window, click the address bar and copy it.",
+"ناونیشانی تەواوی ئەم فۆڵدەرە بنووسە: «{}»": "Enter the full address of this folder: “{0}”",
+"«کردنەوەی فۆڵدەر» دابگرە. ئەگەر Edge پرسیاری کرد، «Always allow» تیک لێ بدە و «Open» هەڵبژێرە.": "Press “Open Folder”. If Edge asks, tick “Always allow” and choose “Open”.",
+"لێرە پیشانی بدە": "Show here",
+"ناونیشانەکە تەواو نییە. دەبێت بەم شێوەیە بێت: ": "The address is not complete. It should look like: ",
+"هیچ وێنەیەکی نوێ لە فۆڵدەری processed نییە.": "There are no new pictures in the processed folder.",
+"پیشاندانی فایلەکان لێرە": "Show files here",
+"ڕێکخستنی کردنەوە لە ویندۆز…": "Windows opening setup…",
+"نوێکردنەوەی وێنەکان": "Refresh pictures",
+"هێشتا هیچ وێنەیەک نییە.": "There are no pictures yet.",
+"هەر وێنەیەک بخەیتە ناو فۆڵدەری processed، لێرە بە بچووکی دیار دەبێت.": "Any picture you put in the processed folder appears here as a small copy."
 };
 window.KS_TOK = {"ناوی_کڕیار":"client_name","ناوی_تەواوی_کڕیار":"client_full_name","نازناوی_کڕیار":"client_title","مۆبایلی_کڕیار":"client_mobile","ئیمەیڵی_کڕیار":"client_email","ناونیشانی_کڕیار":"client_address","شاری_کڕیار":"client_city","ناوی_سەرگروپ":"group_head","ناوی_گرتن":"shoot_name","جۆری_گرتن":"shoot_type","بەرواری_گرتن":"shoot_date","کاتی_گرتن":"shoot_time","شوێنی_گرتن":"shoot_location","ژمارەی_گرتن":"shoot_number","بەستەری_گەلەری":"gallery_link","وشەی_گەلەری":"gallery_password","ڕۆژ_ماوە_بۆ_گرتن":"days_to_shoot","داواکارییەکانی_گرتن":"shoot_requests","خشتەی_ڕۆژ":"day_schedule","بەرواری_چاوپێکەوتن":"appointment_date","کاتی_چاوپێکەوتن":"appointment_time","شوێنی_چاوپێکەوتن":"appointment_location","بەستەری_چاوپێکەوتن":"appointment_link","ژمارەی_پسوولە":"invoice_number","کۆی_پسوولە":"invoice_total","بڕی_دراو":"amount_paid","بڕی_ماوە":"amount_due","قیستی_داهاتوو":"next_instalment","وادەی_پارەدان":"due_date","بڕگەکانی_پسوولە":"invoice_items","کۆی_نرخنامە":"quote_total","ژمارەی_نرخنامە":"quote_number","ناوی_کارەکەم":"business_name","مۆبایلی_کارەکەم":"business_mobile","ناونیشانی_کارەکەم":"business_address","زانیاری_پارەدان":"payment_details","بەرواری_ئەمڕۆ":"today_date","بەستەری_فۆرم":"form_link"};
