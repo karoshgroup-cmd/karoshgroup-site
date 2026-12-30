@@ -64,5 +64,7 @@ $ps = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
 Set-Item $key 'URL:Karosh System folder'
 Set-ItemProperty $key 'URL Protocol' ''
 Set-Item "$key\shell\open\command" ('"{0}" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{1}" "%1"' -f $ps, $file)
+# tell programs that are already running (Edge) about the new link, so they need no restart
+try { (Add-Type -Namespace Karosh -Name Shell -PassThru -MemberDefinition '[DllImport("shell32.dll")] public static extern void SHChangeNotify(int id, uint flags, IntPtr a, IntPtr b);')::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero) } catch {}
 Write-Host ''
 Write-Host '  Karosh System: done. Go back to the program and press Open Folder.' -ForegroundColor Green
