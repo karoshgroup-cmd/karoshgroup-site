@@ -60,8 +60,32 @@ KS.toNum = s => { const n = parseFloat(KS.undig(s).replace(/[,،٬\s]/g, '').rep
 KS.num = (n, dp = 2) => KS.dig((+n || 0).toLocaleString('en-US', { maximumFractionDigits: dp }));
 KS.CUR = { IQD: { get s() { return _t('د.ع'); }, dp: 0 }, USD: { s: '$', dp: 2 }, EUR: { s: '€', dp: 2 }, GBP: { s: '£', dp: 2 } };
 KS.cur = () => KS.CUR[KS.S().currency] || KS.CUR.IQD;
-KS.round = n => { const p = 10 ** KS.cur().dp; return Math.round((+n || 0) * p + 1e-7 * Math.sign(n || 0)) / p; };
-KS.money = n => { n = KS.round(n); return (n < 0 ? '\u2066-\u2069' : '') + KS.num(Math.abs(n), KS.cur().dp) + ' ' + KS.cur().s; };
+/* دوو دراو: هەر تۆمارێک دراوی خۆی هەیە لە cur. ئەگەر نەبوو، دراوی سەرەکییە */
+KS.base = () => KS.CUR[KS.S().currency] ? KS.S().currency : 'IQD';
+KS.two = () => ['IQD', 'USD'].includes(KS.base());
+KS.curOf = x => { const c = typeof x === 'string' ? x : x?.cur; return KS.CUR[c] ? c : KS.base(); };
+/* نرخ: ١٠٠ دۆلار بە چەند دینارە */
+KS.rt = x => { x = +x || 0; return x <= 0 ? 0 : x < 1000 ? x * 1000 : x < 10000 ? x * 100 : x; }; /* 170 و 1,700 و 170,000 هەمووی یەک نرخن */
+KS.rate = () => KS.rt(KS.S().usdRate) || KS.SDEF.usdRate;
+KS.conv = (n, from, to, rate) => { const a = KS.curOf(from), b = KS.curOf(to), k = (KS.rt(rate) || KS.rate()) / 100; n = +n || 0; return a === b || !KS.two() ? n : a === 'USD' ? n * k : b === 'USD' ? n / k : n; };
+/* inIqd: ئەگەر خاوەن نرخێکی دانا، کۆکان هەمووی بە دینار پیشان دەدرێن. هیچ تۆمارێک ناگۆڕدرێت */
+let iq = 0; Object.defineProperty(KS, 'inIqd', { get: () => iq && KS.can('sum') && KS.two() ? iq : 0, set: v => { iq = v; } });
+/* کۆی پارە کە هەر دراوێک بە جیا هەڵدەگرێت. valueOf تەنیا بۆ ڕیزکردن و بەراوردە */
+KS.Bag = class {
+  constructor() { this.m = {}; this.n = {}; }
+  add(v, r) { if (v instanceof KS.Bag) { const k = Object.keys(v.m); (k.length ? k : [KS.base()]).forEach(c => { this.m[c] = (this.m[c] || 0) + (v.m[c] || 0); this.n[c] = (this.n[c] || 0) + 1; }); } else { const c = KS.curOf(r); this.m[c] = (this.m[c] || 0) + (+v || 0); this.n[c] = (this.n[c] || 0) + 1; } return this; }
+  map(f) { const b = new KS.Bag(); for (const c in this.m) { b.m[c] = f(this.m[c], c); b.n[c] = this.n[c]; } return b; }
+  minus(o) { const b = this.map(x => x); for (const c in o.m) b.m[c] = (b.m[c] || 0) - o.m[c]; return b; }
+  avg() { return this.map((v, c) => v / (this.n[c] || 1)); }
+  in(to, rate) { return Object.entries(this.m).reduce((s, [c, v]) => s + KS.conv(v, c, to, rate), 0); }
+  get(c) { return this.m[c] || 0; }
+  pos() { return Object.entries(this.m).some(([c, v]) => KS.round(v, c) > 0); }
+  valueOf() { return this.in(KS.base()); }
+  toString() { if (KS.inIqd) return KS.money(this.in('IQD', KS.inIqd), 'IQD'); const L = [...new Set([KS.base(), ...Object.keys(this.m)])].filter(c => KS.round(this.m[c], c)); return L.length ? L.map(c => L.length > 1 ? '\u2068' + KS.money(this.m[c], c) + '\u2069' : KS.money(this.m[c], c)).join('  |  ') : KS.money(0); }
+};
+KS.bag = (rows, f, cf) => rows.reduce((b, r) => b.add(f(r), cf ? cf(r) : r), new KS.Bag());
+KS.round = (n, c) => { const p = 10 ** KS.CUR[KS.curOf(c)].dp; return Math.round((+n || 0) * p + 1e-7 * Math.sign(n || 0)) / p; };
+KS.money = (n, c) => { if (n instanceof KS.Bag) return String(n); const u = KS.CUR[KS.curOf(c)]; n = KS.round(n, c); return (n < 0 ? '\u2066-\u2069' : '') + KS.num(Math.abs(n), u.dp) + ' ' + u.s; };
 
 /* ---------- کۆگا: هەموو تۆمارێک {id, t:جۆر, u:کاتی گۆڕان} ---------- */
 const DB = KS.db = {
@@ -121,7 +145,7 @@ const DB = KS.db = {
   emit(recs, remote) { this.subs.forEach(f => f(recs, remote)); },
   async wipe() { this.map.clear(); this.by = {}; this.undo = []; this.dirty.clear(); this.snapId = null; clearTimeout(this.tt); if (this.idb) { await this.req('rec', 'readwrite', s => s.clear()); await this.req('meta', 'readwrite', s => s.clear()); } }
 };
-KS.SDEF = { id: 'settings', t: 'settings', biz: _t('کارۆش'), currency: 'IQD', numerals: 'latn', weekStart: 1, clock: 12, dateFmt: 'mdy', v13: 1, hideQ: ['s-tm', 's-post', 's-done', 's-canc', 'i-cr'], dayStart: '09:00', dayEnd: '22:00', offDays: [5], fy: 1, invPre: 'P-', invNo: 1, quotePre: 'N-', quoteNo: 1, shootPre: 'G-', shootNo: 1, buyPre: 'X-', buyNo: 1, taxOn: false, taxName: _t('باج'), taxRate: 0, taxIncl: false, kmRate: 250, clientLang: KS_I.ui, invDays: 7 };
+KS.SDEF = { id: 'settings', t: 'settings', biz: _t('کارۆش'), currency: 'IQD', usdRate: 170000, numerals: 'latn', weekStart: 1, clock: 12, dateFmt: 'mdy', v13: 1, hideQ: ['s-tm', 's-post', 's-done', 's-canc', 'i-cr'], dayStart: '09:00', dayEnd: '22:00', offDays: [5], fy: 1, invPre: 'P-', invNo: 1, quotePre: 'N-', quoteNo: 1, shootPre: 'G-', shootNo: 1, buyPre: 'X-', buyNo: 1, taxOn: false, taxName: _t('باج'), taxRate: 0, taxIncl: false, kmRate: 250, clientLang: KS_I.ui, invDays: 7 };
 KS.S = () => DB.map.get('settings') || KS.SDEF;
 KS.setS = p => DB.save({ ...KS.SDEF, ...KS.S(), ...p }, { undo: false });
 /* ئەگەر ژمارە کۆنەکان تەنیا ژمارەن (وەک 017115) و پێشگرەکە نەگۆڕدراوە، ژمارەکانی نوێ لەوانەوە بەردەوام دەبن */

@@ -152,3 +152,4 @@ select.ord{display:block;width:auto;min-height:32px;padding:2px 8px;margin-top:6
 .lgh .logo{margin:0}.perr{unicode-bidi:plaintext;text-align:left}.panel>header .tools{margin:0}
 input.secret{-webkit-text-security:disc;letter-spacing:.08em}.vfoot[hidden]{display:none}.menu{max-height:calc(100dvh - 60px);overflow:auto}.asw .pf{text-align:left}
 .asw .perr{margin:10px 0 0}
+.cvt{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--ink)}.vfoot .cvt,.vfoot .cvb1{margin-top:4px}.vfoot .cvt{justify-content:center}b.eq{display:block;margin-top:4px;color:var(--ink)}.cvb p{margin:4px 0}.fsum,.bsum{white-space:pre-wrap}
