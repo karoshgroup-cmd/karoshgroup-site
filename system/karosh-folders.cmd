@@ -52,6 +52,11 @@ if ($f -and $f -notmatch '["<>|?*:\x00-\x1f]' -and $f -notmatch '^\\') {
   if ($d) { $p = [IO.Path]::Combine($d, $f); try { @(@($d) + @($places | Where-Object { $_ -ne $d }) | Select-Object -First 20) | Set-Content -LiteralPath $known -Encoding UTF8 } catch {} }
 }
 elseif ($p -notmatch '^[A-Za-z]:\\[^"<>|?*:\x00-\x1f]*$') { exit 1 }
+elseif (-not (Test-Path -LiteralPath $p -PathType Container)) {
+  # the address is out of date or wrong: look for the last two names
+  $s = @($p.Substring(3).Split('\') | Where-Object { $_ })
+  if ($s.Count -ge 2) { $t = $s[-2] + '\' + $s[-1]; $d = Find-Shoot $t; if ($d) { $p = [IO.Path]::Combine($d, $t) } }
+}
 if ($p -and (Test-Path -LiteralPath $p -PathType Container)) { Invoke-Item -LiteralPath $p; exit 0 }
 Add-Type -AssemblyName System.Windows.Forms
 [void][Windows.Forms.MessageBox]::Show("This folder was not found on this computer:`n$p$f`n`nئەم فۆڵدەرە لەسەر ئەم کۆمپیتەرە نەدۆزرایەوە.", 'Karosh System')
