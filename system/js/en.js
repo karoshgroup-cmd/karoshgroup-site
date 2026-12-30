@@ -1726,7 +1726,6 @@ window.KS_EN = {
 "ناوی نوێ": "New name",
 "وشەی نهێنی بۆ لانیکەم یەک کەس بنووسە.": "Type a password for at least one person.",
 "ناوەکە بنووسە.": "Type the name.",
-
 "{} کەس ئێستا دەتوانن بچنە ژوورەوە": "{0} people can now log in",
 "ناو و وشەی نهێنیی ستاف": "Staff names and passwords",
 "بۆ هەر کەسێک وشەیەکی نهێنی بنووسە و پاشەکەوتی بکە. ئەوەی بەتاڵ بێت دەستکاری ناکرێت.": "Type a password for each person and save. Anyone left empty is not changed.",
