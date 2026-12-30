@@ -1,6 +1,6 @@
 /* کارۆش سیستەم - بنەما: یارمەتیدەرەکان، بەروار، پارە، و کۆگای داتای ناو ئامێر */
 'use strict';
-const KS = window.KS = { V: '1.5.5' };
+const KS = window.KS = { V: '1.5.6' };
 KS.uid = () => { const a = crypto.getRandomValues(new Uint8Array(9)); return Date.now().toString(36) + [...a].map(x => (x % 36).toString(36)).join(''); };
 KS.token = () => [...crypto.getRandomValues(new Uint8Array(20))].map(x => x.toString(16).padStart(2, '0')).join('');
 KS.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -9,6 +9,8 @@ KS.safeImg = u => /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.tes
 KS.safeColor = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#8a1538';
 
 /* h('div.cls', {onclick}, ...children): هەموو دەقێک وەک دەق دادەنرێت، نەک HTML */
+/* replaceChildren دەقی false و null دەنووسێت، ئەوە لێرە ڕێگری لێ دەکرێت */
+const rc0 = Element.prototype.replaceChildren; Element.prototype.replaceChildren = function (...a) { return rc0.apply(this, a.filter(x => x != null && x !== false && x !== true)); };
 const h = window.h = (sel, props, ...kids) => {
   if (props == null || typeof props !== 'object' || props.nodeType || Array.isArray(props)) { kids.unshift(props); props = {}; }
   const [tag, ...cls] = sel.split('.'); const e = document.createElement(tag || 'div');
@@ -119,7 +121,7 @@ const DB = KS.db = {
   emit(recs, remote) { this.subs.forEach(f => f(recs, remote)); },
   async wipe() { this.map.clear(); this.by = {}; this.undo = []; this.dirty.clear(); this.snapId = null; clearTimeout(this.tt); if (this.idb) { await this.req('rec', 'readwrite', s => s.clear()); await this.req('meta', 'readwrite', s => s.clear()); } }
 };
-KS.SDEF = { id: 'settings', t: 'settings', biz: _t('کارۆش'), currency: 'IQD', numerals: 'latn', weekStart: 1, clock: 12, dateFmt: 'mdy', v13: 1, hideQ: ['s-tm', 's-post', 's-done', 's-canc', 'i-cr'], dayStart: '09:00', dayEnd: '21:00', offDays: [5], fy: 1, invPre: 'P-', invNo: 1, quotePre: 'N-', quoteNo: 1, shootPre: 'G-', shootNo: 1, buyPre: 'X-', buyNo: 1, taxOn: false, taxName: _t('باج'), taxRate: 0, taxIncl: false, kmRate: 250, clientLang: KS_I.ui, invDays: 7 };
+KS.SDEF = { id: 'settings', t: 'settings', biz: _t('کارۆش'), currency: 'IQD', numerals: 'latn', weekStart: 1, clock: 12, dateFmt: 'mdy', v13: 1, hideQ: ['s-tm', 's-post', 's-done', 's-canc', 'i-cr'], dayStart: '09:00', dayEnd: '22:00', offDays: [5], fy: 1, invPre: 'P-', invNo: 1, quotePre: 'N-', quoteNo: 1, shootPre: 'G-', shootNo: 1, buyPre: 'X-', buyNo: 1, taxOn: false, taxName: _t('باج'), taxRate: 0, taxIncl: false, kmRate: 250, clientLang: KS_I.ui, invDays: 7 };
 KS.S = () => DB.map.get('settings') || KS.SDEF;
 KS.setS = p => DB.save({ ...KS.SDEF, ...KS.S(), ...p }, { undo: false });
 /* ئەگەر ژمارە کۆنەکان تەنیا ژمارەن (وەک 017115) و پێشگرەکە نەگۆڕدراوە، ژمارەکانی نوێ لەوانەوە بەردەوام دەبن */
