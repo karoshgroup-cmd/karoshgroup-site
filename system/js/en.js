@@ -1760,6 +1760,25 @@ window.KS_EN = {
 "وشەی نهێنی دەبێت لانیکەم ٤ پیت یان ژمارە بێت": "The password must be at least 4 letters or digits",
 "لانیکەم ٤ پیت یان ژمارە": "At least 4 letters or digits",
 "وشەی نهێنیی {} دەبێت لانیکەم ٤ پیت یان ژمارە بێت.": "The password for {0} must be at least 4 letters or digits.",
-"وشەی نهێنیی نوێ (لانیکەم ٤ پیت یان ژمارە)": "New password (at least 4 letters or digits)"
+"وشەی نهێنیی نوێ (لانیکەم ٤ پیت یان ژمارە)": "New password (at least 4 letters or digits)",
+"دراوی سەرەکی": "Main currency",
+"بە دۆلار": "In US dollars",
+"نرخی ڕۆژ: ١٠٠ دۆلار بە دینار": "Rate: dinars for $100",
+"نرخی ١٠٠ دۆلار بە دینار": "Dinars for $100",
+"ئەم پارەیە دەکاتە: ": "This payment equals: ",
+"گۆڕینی دراو": "Change currency",
+"نرخی کاڵاکان بە نرخی ڕۆژ بگۆڕدرێن (١٠٠ دۆلار = {})، یان ژمارەکان وەک خۆیان بمێننەوە؟": "Convert the item prices at the current rate ($100 = {0}), or keep the numbers as they are?",
+"ژمارەکان وەک خۆیان": "Keep the numbers",
+"بیانگۆڕە بە نرخی ڕۆژ": "Convert at the rate",
+"دینار: ": "Dinars: ",
+"دۆلار: ": "Dollars: ",
+"کۆی هەمووی بە دینار: ": "Everything in dinars: ",
+"دۆلار بکە بە دینار": "Convert dollars to dinars",
+"تەنیا پیشاندانی کۆکان دەگۆڕێت. تۆمارەکان بە دۆلار دەمێننەوە و هەر کات ویستت دەگەڕێیتەوە.": "This only changes how totals are shown. Records stay in dollars, and you can switch back at any time.",
+"نرخێک بنووسە": "Enter a rate",
+"هەمووی بە دینار پیشان بدە": "Show everything in dinars",
+"دۆلار بە دینار حیساب کراوە: ١٠٠$ = {}": "Dollars counted as dinars: $100 = {0}",
+"گۆڕینی نرخ": "Change rate",
+"جیایان بکەوە": "Show separately"
 };
 window.KS_TOK = {"ناوی_کڕیار":"client_name","ناوی_تەواوی_کڕیار":"client_full_name","نازناوی_کڕیار":"client_title","مۆبایلی_کڕیار":"client_mobile","ئیمەیڵی_کڕیار":"client_email","ناونیشانی_کڕیار":"client_address","شاری_کڕیار":"client_city","ناوی_سەرگروپ":"group_head","ناوی_گرتن":"shoot_name","جۆری_گرتن":"shoot_type","بەرواری_گرتن":"shoot_date","کاتی_گرتن":"shoot_time","شوێنی_گرتن":"shoot_location","ژمارەی_گرتن":"shoot_number","بەستەری_گەلەری":"gallery_link","وشەی_گەلەری":"gallery_password","ڕۆژ_ماوە_بۆ_گرتن":"days_to_shoot","داواکارییەکانی_گرتن":"shoot_requests","خشتەی_ڕۆژ":"day_schedule","بەرواری_چاوپێکەوتن":"appointment_date","کاتی_چاوپێکەوتن":"appointment_time","شوێنی_چاوپێکەوتن":"appointment_location","بەستەری_چاوپێکەوتن":"appointment_link","ژمارەی_پسوولە":"invoice_number","کۆی_پسوولە":"invoice_total","بڕی_دراو":"amount_paid","بڕی_ماوە":"amount_due","قیستی_داهاتوو":"next_instalment","وادەی_پارەدان":"due_date","بڕگەکانی_پسوولە":"invoice_items","کۆی_نرخنامە":"quote_total","ژمارەی_نرخنامە":"quote_number","ناوی_کارەکەم":"business_name","مۆبایلی_کارەکەم":"business_mobile","ناونیشانی_کارەکەم":"business_address","زانیاری_پارەدان":"payment_details","بەرواری_ئەمڕۆ":"today_date","بەستەری_فۆرم":"form_link"};
