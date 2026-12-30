@@ -231,3 +231,5 @@ body.app:has(#main>.lbp,#main>.lb1,#main>.calp) .topb{display:none}main.fill,mai
 .tmpop{position:fixed;z-index:120;display:grid;gap:8px;width:256px;padding:10px;background:var(--sf);color:var(--ink);border:1px solid var(--ln2);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.3);direction:ltr}.tmpop>div{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.tmpop .tma{grid-template-columns:1fr 1fr 1.2fr}.tmpop button{border:1px solid transparent;border-radius:7px;background:var(--sf2);color:var(--ink);min-height:34px;padding:0;font-size:14px}.tmpop button[aria-pressed=true]{background:var(--ac);color:#fff;font-weight:700}.tmpop .ok{border-color:var(--ln2);font-weight:650}.tmh+.tmm{border-top:1px solid var(--ln);padding-top:8px}
 @media(max-width:860px){.tmf{min-height:40px;border-radius:8px;width:164px}.tmp{min-height:32px;padding:0 10px}.tmc{width:36px;min-height:38px}.tmpop{width:300px}.tmpop button{min-height:42px}}
 .srch>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lntop.off button:not(.lneye){display:none}.lntop.off .lneye{opacity:.6}
+.lnt>small{justify-self:start;max-width:100%}
