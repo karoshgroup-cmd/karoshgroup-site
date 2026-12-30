@@ -21,7 +21,10 @@ V.lkCol = (G, id) => { const s = get(KS.lk.id), shut = KS.lk.shut ||= {}, n = KS
 const add0 = V.add; V.add = (t, x = {}) => { if (t !== 'sale' && t !== 'quote') return add0(t, x); if (!KS.can('money') || KS.me?.access === 'lim' && !KS.can('edit')) { no(); return Promise.resolve(); }
   /* فرۆشێکی بەتاڵ کە پێشتر بۆ هەمان شوێن کراوەتەوە دووبارە بەکار دێت */
   const old = t === 'sale' && all('sale').find(r => !r.invDate && !r.items?.length && !r.imp && !r.creditOf && !r.name && !r.notes && !r.disc && (r.shoot || '') === (x.shoot || '') && (x.shoot && !x.contact || (r.contact || '') === (x.contact || '')) && !KS.payments(r).length), r = old || KS.db.save(t === 'sale' ? KS.newSale(x) : { ...KS.newQuote(x) });
-  (KS.tabs ||= {})[t] = 'items'; V.openLk(r); return Promise.resolve(r); };
+  (KS.tabs ||= {})[t] = 'items'; V.openLk(r);
+  /* فرۆشی نوێ: پەنجەرەی کاڵا ڕاستەوخۆ دەکرێتەوە، کە لاپەڕەی فرۆشەکە دەرکەوت */
+  if (t === 'sale') { let n = 0; const go = () => KS.selr?.id === r.id && !document.querySelector('.ov') ? V.saleItem(r) : ++n < 40 && setTimeout(go, 50); setTimeout(go, 30); }
+  return Promise.resolve(r); };
 
 /* ---------- خانەکانی لاپەڕەی فرۆش ---------- */
 const plOpts = cur => { const P = all('priceList').slice().sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })); return [!get(cur) && h('option', { value: '', selected: true }, _t('هیچ')), P.map(p => h('option', { value: p.id, selected: p.id === cur }, p.name)), h('option', { value: '+' }, _t('گۆڕینی لیستەکان…'))]; };
