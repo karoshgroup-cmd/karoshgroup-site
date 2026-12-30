@@ -152,7 +152,7 @@ KS.CALC = {
   payment: [C('_who', _t('لایەن'), 'text', r => KS.payWho(r)), C('_signed', _t('بڕ بە ئاراستە'), 'money', r => r.dir === 'out' ? -r.amount : +r.amount)],
   voucher: [C('_left', _t('ماوە'), 'money', KS.voucherLeft), C('_state', _t('دۆخ'), 'text', KS.voucherState)], appointment: [C('_name', _t('ناونیشانی تەواو'), 'text', r => KS.title(r))], task: [C('_link', _t('پەیوەستە بە'), 'text', r => KS.title(get(r.lid)))], msg: [], mileage: [C('_total', _t('کۆ'), 'money', r => KS.round(r.km * r.rate))]
 };
-KS.qf = t => { const c = KS.CALC[t] || [], ks = new Set(c.map(x => x.k)); return [...c, ...KS.fields(t).filter(f => !f.noq && !['img', 'imgs', 'list'].includes(f.f) && !ks.has(f.k))]; };
+KS.qf = t => { const c = KS.CALC[t] || [], ks = new Set(c.map(x => x.k)); return [...c.filter(x => !['_profit', '_buy'].includes(x.k) || KS.can('sum')), ...KS.fields(t).filter(f => !f.noq && !['img', 'imgs', 'list'].includes(f.f) && !ks.has(f.k))]; };
 KS.val = (r, f) => f.get ? f.get(r) : r[f.k];
 KS.show = (r, f) => { const v = KS.val(r, f); if (v == null || v === '') return ''; switch (f.f) { case 'money': return KS.money(v); case 'num': return KS.num(v); case 'date': return f.ui === 'bday' && v.startsWith('1604') ? D.parse(v).getDate() + ' ' + D.months[+v.slice(5, 7) - 1] : D.fmt(v); case 'time': return D.time(v); case 'bool': return v ? _t('بەڵێ') : _t('نەخێر'); case 'ref': return KS.title(get(v)); case 'refs': return v.map(x => KS.title(get(x))).filter(Boolean).join(_t('، ')); case 'sel': return ((typeof f.o === 'function' ? f.o() : f.o).find(o => o[0] === v) || [])[1] || ''; default: return String(v); } };
 KS.OPS = {
@@ -218,6 +218,7 @@ KS.mergeRecs = (keep, drop, chosen) => KS.db.tx(() => { const a = get(keep), b =
 /* ئەو تۆمارانەی دەکەونە کێشەوە ئەگەر ئەمە بسڕدرێتەوە */
 KS.usedBy = id => { const o = []; KS.db.map.forEach(r => { if (!r.del && r.id !== id && !['log', 'settings'].includes(r.t) && JSON.stringify(r).includes('"' + id + '"')) o.push(r); }); return o; };
 KS.remove = ids => KS.db.tx(() => { ids = [].concat(ids); const kids = ids.flatMap(id => [...all('log'), ...all('task'), ...all('msg')].filter(x => x.lid === id && x.status !== 'sent').map(x => x.id)); KS.db.del([...ids, ...kids]); });
-KS.can = p => { const m = KS.me; if (!m || m.access !== 'lim') return p === 'staff' ? !m || m.access !== 'normal' : true; return p !== 'staff' && (m.privs || []).includes(p); };
+/* sum: کۆی پارە، چارت و ڕاپۆرتی دارایی. تەنیا خاوەنی ستۆدیۆ دەیبینێت */
+KS.can = p => { const m = KS.me; if (p === 'sum') return !m || m.role === 'owner'; if (!m || m.access !== 'lim') return p === 'staff' ? !m || m.access !== 'normal' : true; return p !== 'staff' && (m.privs || []).includes(p); };
 KS.privOf = t => ['sale', 'quote', 'payment', 'purchase', 'voucher', 'mileage'].includes(t) ? 'money' : t === 'contact' ? 'contacts' : KS.T[t]?.cfg || t === 'settings' ? 'prefs' : 'shoots';
 })();
