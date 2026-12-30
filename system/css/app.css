@@ -150,3 +150,5 @@ select.ord{display:block;width:auto;min-height:32px;padding:2px 8px;margin-top:6
 @media(max-width:560px){.auth.lgin{padding:22px 18px}.lgin .pf{grid-template-columns:1fr}.lgin .pf small{grid-column:1}.lgin .stay,.lgin .perr,.lgl{margin-left:0}.lgl .link{min-height:36px}}
 .stf{display:grid;gap:8px;margin:12px 0}.stfr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 22px;gap:10px;align-items:center}.stfr b{overflow-wrap:anywhere}.code.sm{font-size:12.5px;letter-spacing:0;text-align:left;max-height:150px;overflow:auto;font-weight:400}
 .lgh .logo{margin:0}.perr{unicode-bidi:plaintext;text-align:left}.panel>header .tools{margin:0}
+input.secret{-webkit-text-security:disc;letter-spacing:.08em}.vfoot[hidden]{display:none}.menu{max-height:calc(100dvh - 60px);overflow:auto}.asw .pf{text-align:left}
+.asw .perr{margin:10px 0 0}
