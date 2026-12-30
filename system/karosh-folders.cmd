@@ -17,18 +17,44 @@ $file = Join-Path $dir 'open-folder.ps1'
 $key = 'HKCU:\Software\Classes\karosh-folder'
 if ($env:KS_ARG -eq 'remove') {
   if (Test-Path $key) { Remove-Item $key -Recurse }
-  if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
+  foreach ($x in $file, (Join-Path $dir 'places.txt')) { if (Test-Path -LiteralPath $x) { Remove-Item -LiteralPath $x } }
   Write-Host 'Karosh System: removed.'
   return
 }
 $code = @'
 param([string]$u)
-$p = ''
-if ($u -match '^karosh-folder:/*open/?\?p=([^&#]+)$') { $p = [Uri]::UnescapeDataString($Matches[1]).Replace('/', '\') }
-if ($p -notmatch '^[A-Za-z]:\\[^"<>|?*:\x00-\x1f]*$' -or $p -match '(^|\\)\.\.(\\|$)') { exit 1 }
-if (Test-Path -LiteralPath $p -PathType Container) { Invoke-Item -LiteralPath $p; exit 0 }
+$p = ''; $f = ''; $days = @((Get-Date))
+if ($u -match '^karosh-folder:/*open/?\?(p|f)=([^&#]+)(?:&d=(\d{4}-\d\d-\d\d))?$') {
+  $v = [Uri]::UnescapeDataString($Matches[2]).Replace('/', '\')
+  if ($Matches[3]) { try { $days = @([datetime]::ParseExact($Matches[3], 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)) + $days } catch {} }
+  if ($Matches[1] -eq 'p') { $p = $v } else { $f = $v }
+}
+if ("$p$f" -match '(^|\\)\.\.?(\\|$)') { exit 1 }
+$known = Join-Path $PSScriptRoot 'places.txt'
+$places = @(if (Test-Path -LiteralPath $known) { Get-Content -LiteralPath $known -Encoding UTF8 })
+function Find-Shoot($f) {
+  $roots = @([IO.DriveInfo]::GetDrives() | Where-Object { $_.IsReady -and $_.DriveType -ne 'CDRom' } | ForEach-Object { $_.RootDirectory.FullName })
+  # 1. where the last ones were found, 2. year\month\day of the shoot and of today, 3. all folders, five levels deep
+  foreach ($d in $places) { if ([IO.Directory]::Exists([IO.Path]::Combine($d, $f))) { return $d } }
+  foreach ($r in $roots) { foreach ($t in $days) { $y = [IO.Path]::Combine($r, "$($t.Year)")
+    foreach ($d in @($r, $y)) { if ([IO.Directory]::Exists([IO.Path]::Combine($d, $f))) { return $d } }
+    foreach ($m in @("$($t.Month)", $t.ToString('MM')) | Select-Object -Unique) { $md = [IO.Path]::Combine($y, $m)
+      foreach ($d in @($md) + @(@("$($t.Day)", $t.ToString('dd')) | Select-Object -Unique | ForEach-Object { [IO.Path]::Combine($md, $_) })) { if ([IO.Directory]::Exists([IO.Path]::Combine($d, $f))) { return $d } } } } }
+  $skip = '^(Windows|Program Files.*|ProgramData|AppData|\$.*|System Volume Information|Recovery|node_modules|processed|unprocessed|\d{4}-\d\d-\d\d .*)$'
+  $end = (Get-Date).AddSeconds(25); $level = $roots
+  for ($n = 0; $n -lt 5; $n++) { $next = New-Object Collections.Generic.List[string]
+    foreach ($d in $level) { if ((Get-Date) -gt $end) { return }
+      try { foreach ($s in [IO.Directory]::GetDirectories($d)) { if ([IO.Path]::GetFileName($s) -match $skip) { continue }; if ([IO.Directory]::Exists([IO.Path]::Combine($s, $f))) { return $s }; $next.Add($s) } } catch {} }
+    $level = $next }
+}
+if ($f -and $f -notmatch '["<>|?*:\x00-\x1f]' -and $f -notmatch '^\\') {
+  $d = Find-Shoot $f
+  if ($d) { $p = [IO.Path]::Combine($d, $f); try { @(@($d) + @($places | Where-Object { $_ -ne $d }) | Select-Object -First 20) | Set-Content -LiteralPath $known -Encoding UTF8 } catch {} }
+}
+elseif ($p -notmatch '^[A-Za-z]:\\[^"<>|?*:\x00-\x1f]*$') { exit 1 }
+if ($p -and (Test-Path -LiteralPath $p -PathType Container)) { Invoke-Item -LiteralPath $p; exit 0 }
 Add-Type -AssemblyName System.Windows.Forms
-[void][Windows.Forms.MessageBox]::Show("This folder was not found on this computer:`n$p`n`nئەم فۆڵدەرە لەسەر ئەم کۆمپیتەرە نەدۆزرایەوە.", 'Karosh System')
+[void][Windows.Forms.MessageBox]::Show("This folder was not found on this computer:`n$p$f`n`nئەم فۆڵدەرە لەسەر ئەم کۆمپیتەرە نەدۆزرایەوە.", 'Karosh System')
 exit 2
 '@
 [void][IO.Directory]::CreateDirectory($dir)
