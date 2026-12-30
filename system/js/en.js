@@ -1726,8 +1726,8 @@ window.KS_EN = {
 "ناوی نوێ": "New name",
 "وشەی نهێنی بۆ لانیکەم یەک کەس بنووسە.": "Type a password for at least one person.",
 "ناوەکە بنووسە.": "Type the name.",
-"وشەی نهێنیی {} دەبێت لانیکەم ٨ پیت بێت.": "The password for {} must be at least 8 characters.",
-"{} کەس ئێستا دەتوانن بچنە ژوورەوە": "{} people can now log in",
+
+"{} کەس ئێستا دەتوانن بچنە ژوورەوە": "{0} people can now log in",
 "ناو و وشەی نهێنیی ستاف": "Staff names and passwords",
 "بۆ هەر کەسێک وشەیەکی نهێنی بنووسە و پاشەکەوتی بکە. ئەوەی بەتاڵ بێت دەستکاری ناکرێت.": "Type a password for each person and save. Anyone left empty is not changed.",
 "+ ناوێکی تر": "+ Another name",
@@ -1757,6 +1757,10 @@ window.KS_EN = {
 "وشەی نهێنیم لەبیر چووە…": "I've forgotten my password…",
 "دەمەوێت وشەی نهێنیم بگۆڕم…": "I want to change my password…",
 "گەڕانەوە بۆ لیستی ناوەکان": "Back to the list of names",
-"ستاف": "Staff"
+"ستاف": "Staff",
+"وشەی نهێنی دەبێت لانیکەم ٤ پیت یان ژمارە بێت": "The password must be at least 4 letters or digits",
+"لانیکەم ٤ پیت یان ژمارە": "At least 4 letters or digits",
+"وشەی نهێنیی {} دەبێت لانیکەم ٤ پیت یان ژمارە بێت.": "The password for {0} must be at least 4 letters or digits.",
+"وشەی نهێنیی نوێ (لانیکەم ٤ پیت یان ژمارە)": "New password (at least 4 letters or digits)"
 };
 window.KS_TOK = {"ناوی_کڕیار":"client_name","ناوی_تەواوی_کڕیار":"client_full_name","نازناوی_کڕیار":"client_title","مۆبایلی_کڕیار":"client_mobile","ئیمەیڵی_کڕیار":"client_email","ناونیشانی_کڕیار":"client_address","شاری_کڕیار":"client_city","ناوی_سەرگروپ":"group_head","ناوی_گرتن":"shoot_name","جۆری_گرتن":"shoot_type","بەرواری_گرتن":"shoot_date","کاتی_گرتن":"shoot_time","شوێنی_گرتن":"shoot_location","ژمارەی_گرتن":"shoot_number","بەستەری_گەلەری":"gallery_link","وشەی_گەلەری":"gallery_password","ڕۆژ_ماوە_بۆ_گرتن":"days_to_shoot","داواکارییەکانی_گرتن":"shoot_requests","خشتەی_ڕۆژ":"day_schedule","بەرواری_چاوپێکەوتن":"appointment_date","کاتی_چاوپێکەوتن":"appointment_time","شوێنی_چاوپێکەوتن":"appointment_location","بەستەری_چاوپێکەوتن":"appointment_link","ژمارەی_پسوولە":"invoice_number","کۆی_پسوولە":"invoice_total","بڕی_دراو":"amount_paid","بڕی_ماوە":"amount_due","قیستی_داهاتوو":"next_instalment","وادەی_پارەدان":"due_date","بڕگەکانی_پسوولە":"invoice_items","کۆی_نرخنامە":"quote_total","ژمارەی_نرخنامە":"quote_number","ناوی_کارەکەم":"business_name","مۆبایلی_کارەکەم":"business_mobile","ناونیشانی_کارەکەم":"business_address","زانیاری_پارەدان":"payment_details","بەرواری_ئەمڕۆ":"today_date","بەستەری_فۆرم":"form_link"};
