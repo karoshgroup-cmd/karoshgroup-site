@@ -7,6 +7,9 @@ const R = (a = 1, b = 0) => b + Math.random() * (a - b), pick = L => L[Math.rand
 const Hz = n => 440 * 2 ** ((n - 69) / 12);
 let HANDS = null, got = null;
 const load = c => got ||= fetch('assets/clap.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => c.decodeAudioData(b)).then(b => { HANDS = b; }).catch(() => { got = null; });
+/* دەنگی تایبەتی ستۆدیۆ (sound): خاوەن لە ڕێکخستنەکان دایدەنێت، لە داتابەیسی ستۆدیۆدایە نەک لە ماڵپەڕە گشتییەکە */
+const own = new Map(), raw = s => { const b = atob(s.split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+const tune = async (c, r) => { const k = r.id + r.u; if (!own.has(k)) own.set(k, await c.decodeAudioData(raw(r.data))); return own.get(k); };
 /* kit: ئامێرەکان لەسەر هەر AudioContext ێک، ئەوەی تاقیکردنەوەش بەکاری دەهێنێت */
 const kit = (c, out) => {
   const buf = (sec, f) => { const n = c.sampleRate * sec | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); f(d, n, c.sampleRate); return b; };
@@ -48,7 +51,7 @@ const SONG = {
 const say = (c, out, name, t) => SONG[name](kit(c, out), t);
 let ac = null, live = null, mute = false; try { mute = localStorage.getItem('ks-lnmute') === '1'; } catch {}
 const hush = () => { if (!live) return; const g = live; live = null; try { g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(0, ac.currentTime, .05); setTimeout(() => g.disconnect(), 400); } catch {} };
-const play = async (name, on) => { hush(); if (mute) return; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); const at = Date.now(); const L = load(ac); if (ac.state !== 'running') await ac.resume(); await Promise.race([L, new Promise(f => setTimeout(f, 900))]); if (Date.now() - at > 1500 || !on() || mute) return; const g = ac.createGain(), z = ac.createDynamicsCompressor(); g.gain.value = .55; g.connect(z); z.connect(ac.destination); live = g; say(ac, g, name, ac.currentTime + .06); } catch {} };
+const play = async (name, on, r) => { hush(); if (mute) return; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); const at = Date.now(); const L = load(ac); if (ac.state !== 'running') await ac.resume(); const x = r && await tune(ac, r).catch(() => null); if (!x) await Promise.race([L, new Promise(f => setTimeout(f, 900))]); if (Date.now() - at > 1500 || !on() || mute) return; const g = ac.createGain(), z = ac.createDynamicsCompressor(); g.gain.value = .55; g.connect(z); z.connect(ac.destination); live = g; if (x) { const s = ac.createBufferSource(); s.buffer = x; s.connect(g); s.start(ac.currentTime + .06); KS.party.src = r.id; } else { say(ac, g, name, ac.currentTime + .06); KS.party.src = name; } } catch {} };
 
 /* ---------- وێنە ---------- */
 const ROSE = ['#e8436a', '#ff7f9e', '#c81e4a', '#ffb3c4', '#fff0f3'], LEAF = ['#e07b1f', '#c9471b', '#f2b233', '#8fae3a', '#a8321f'], PAPER = ['#ffcf3f', '#ff5470', '#3fc1ff', '#7ce35a', '#c77dff', '#ff9a3c', '#ffffff'];
@@ -73,11 +76,11 @@ const FX = {
 const NAMES = Object.keys(FX); let bag = [], last = ''; try { last = localStorage.getItem('ks-lnfx') || ''; } catch {}
 const next = () => { if (!bag.length) { bag = NAMES.slice().sort(() => R() - .5); if (bag[bag.length - 1] === last) bag.reverse(); } last = bag.pop(); try { localStorage.setItem('ks-lnfx', last); } catch {} return last; };
 
-KS.party = { names: NAMES, say, load, get mute() { return mute; }, now: '',
+KS.party = { src: '', names: NAMES, hear: r => play('star', () => true, r), test: async r => { ac ||= new (window.AudioContext || window.webkitAudioContext)(); return (await tune(ac, r)).duration; }, say, load, get mute() { return mute; }, now: '',
   /* لەناو کارتەکەدا دەست پێ دەکات و کە کارتەکە لابرا خۆی دەوەستێت */
-  start(box, name) { name ||= next(); this.now = name; play(name, () => box.isConnected); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const F = FX[name], cv = h('canvas.lnfx', { 'aria-hidden': 'true' }), g = cv.getContext('2d'), S = {}; cv.dataset.fx = name; box.append(cv); let w = 0, H = 0, r = 1, P = null, t = 0, was = 0;
+  start(box, name, tr) { name ||= next(); this.now = name; this.own = tr; play(name, () => box.isConnected, tr); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const F = FX[name], cv = h('canvas.lnfx', { 'aria-hidden': 'true' }), g = cv.getContext('2d'), S = {}; cv.dataset.fx = name; box.append(cv); let w = 0, H = 0, r = 1, P = null, t = 0, was = 0;
     const size = () => { r = Math.min(devicePixelRatio || 1, 1.5); w = innerWidth; H = innerHeight; cv.width = w * r; cv.height = H * r; }; size(); addEventListener('resize', size); P = Array.from({ length: Math.round(F.n * Math.min(1, .45 + w / 2000)) }, (_, i) => F.mk(w, H, i));
     const go = now => { if (!cv.isConnected) { removeEventListener('resize', size); return; } const dt = Math.min(.05, was ? (now - was) / 1000 : .016); was = now; t += dt; F.go(P, dt, w, H, t, S); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, H); F.draw(g, P); requestAnimationFrame(go); }; requestAnimationFrame(go); },
   stop: hush,
-  flip() { mute = !mute; try { localStorage.setItem('ks-lnmute', mute ? '1' : ''); } catch {} if (mute) hush(); else play(this.now || 'star', () => true); return mute; } };
+  flip() { mute = !mute; try { localStorage.setItem('ks-lnmute', mute ? '1' : ''); } catch {} if (mute) hush(); else play(this.now || 'star', () => true, this.own); return mute; } };
 })();

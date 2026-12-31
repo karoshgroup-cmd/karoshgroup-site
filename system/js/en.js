@@ -1939,6 +1939,20 @@ window.KS_EN = {
 "کێیە؟ کلیک بکە!": "Who is it? Click!",
 "دوای {} شووت دەردەکەوێت. تا ئێستا: {}": "Revealed after {0} shoots. So far: {1}",
 "دوای یەکەم فرۆش دەردەکەوێت.": "Revealed after the first sale.",
-"هێشتا هیچ فۆتۆگرافێک لەسەر شووتەکان دانەنراوە.": "No photographer is set on the shoots yet."
+"هێشتا هیچ فۆتۆگرافێک لەسەر شووتەکان دانەنراوە.": "No photographer is set on the shoots yet.",
+"دەنگ": "Sound",
+"دەنگەکان": "Sounds",
+"زیاتر لە {} وێنە لە یەک ڕۆژدا!": "More than {0} photos in one day!",
+"فرۆشێکی زۆر باشتر لە ڕۆژانی پێشوو!": "Sales far above earlier days!",
+"فایلەکە زۆر گەورەیە. دەنگێکی کورت هەڵبژێرە، کەمتر لە 500KB.": "The file is too big. Choose a short sound under 500 KB.",
+"ئەم فایلە دەنگ نییە، یان ئەم وێبگەڕە ناتوانێت لێی بدات.": "This file is not a sound, or this browser cannot play it.",
+"دەنگەکە دانرا": "Sound saved",
+"دەنگی ڕۆژە نایابەکان": "Sounds for special days",
+"کە کارتی شێر یان نێرەکەری ئەو ڕۆژە دەکرێتەوە، لە جیاتی موزیکەکە لێ دەدرێت. تەنیا ستۆدیۆکەت گوێی لێ دەبێت.": "Plays instead of the music when that day's lion or donkey card opens. Only your studio hears it.",
+"زیاتر لە 20 وێنە لە ڕۆژێکدا": "More than 20 photos in a day",
+"فرۆشێکی زۆر باشتر لە ڕۆژانی پێشوو": "Sales far above earlier days",
+"هێشتا دانەنراوە": "Not set yet",
+"گوێ بگرە": "Listen",
+"هەڵبژاردنی دەنگ": "Choose sound"
 };
 window.KS_TOK = {"ناوی_کڕیار":"client_name","ناوی_تەواوی_کڕیار":"client_full_name","نازناوی_کڕیار":"client_title","مۆبایلی_کڕیار":"client_mobile","ئیمەیڵی_کڕیار":"client_email","ناونیشانی_کڕیار":"client_address","شاری_کڕیار":"client_city","ناوی_سەرگروپ":"group_head","ناوی_گرتن":"shoot_name","جۆری_گرتن":"shoot_type","بەرواری_گرتن":"shoot_date","کاتی_گرتن":"shoot_time","شوێنی_گرتن":"shoot_location","ژمارەی_گرتن":"shoot_number","بەستەری_گەلەری":"gallery_link","وشەی_گەلەری":"gallery_password","ڕۆژ_ماوە_بۆ_گرتن":"days_to_shoot","داواکارییەکانی_گرتن":"shoot_requests","خشتەی_ڕۆژ":"day_schedule","بەرواری_چاوپێکەوتن":"appointment_date","کاتی_چاوپێکەوتن":"appointment_time","شوێنی_چاوپێکەوتن":"appointment_location","بەستەری_چاوپێکەوتن":"appointment_link","ژمارەی_پسوولە":"invoice_number","کۆی_پسوولە":"invoice_total","بڕی_دراو":"amount_paid","بڕی_ماوە":"amount_due","قیستی_داهاتوو":"next_instalment","وادەی_پارەدان":"due_date","بڕگەکانی_پسوولە":"invoice_items","کۆی_نرخنامە":"quote_total","ژمارەی_نرخنامە":"quote_number","ناوی_کارەکەم":"business_name","مۆبایلی_کارەکەم":"business_mobile","ناونیشانی_کارەکەم":"business_address","زانیاری_پارەدان":"payment_details","بەرواری_ئەمڕۆ":"today_date","بەستەری_فۆرم":"form_link"};
