@@ -77,4 +77,27 @@ const one1 = (x, more) => {
 };
 const add0 = V.add; V.add = (t, x) => t === 'shoot' ? V.newShoot(x).then(r => { if (r) KS.open(r); return r; }) : t === 'contact' ? V.newContact(x, null, 1).then(r => { if (r) { (KS.tabs ||= {}).contact = 'links'; KS.open(r); } return r; }) : add0(t, x);
 KS.quick = (t, x) => V.add(t, x);
+
+/* وێنەی مامەڵات (ID Photo): ژمارە هەڵبژێرە و پاشەکەوت. فرۆش و پارەدانەکە پێکەوە تۆمار دەکرێن.
+   نرخەکە لە کاڵای mhamalat ی لیستی نرخەوە دێت، ئەگەر نەبوو ٥ هەزار دینار */
+const IDN = /^mhama?lat$/i, isId = i => IDN.test(String(i.name || '').trim());
+V.idPhoto = async () => { if (!KS.can('money') || KS.me?.access === 'lim' && !KS.can('edit')) return KS.toast(_t('ڕێگەت پێ نەدراوە'), 'bad');
+  const mem = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+  let pl, pd; all('priceList').some(l => (pd = (l.products || []).find(isId)) && (pl = l)); const name = pd?.name || 'mhamalat';
+  const R = all('resource').filter(r => (r.kind || 'staff') === 'staff' && !r.off).sort((a, b) => a.name.localeCompare(b.name)), last = mem('ks-idph'), me = KS.me?.resource;
+  let n = 1, price = +pd?.price || 5000, ph = R.some(r => r.id === me) ? me : R.some(r => r.id === last) ? last : '', how = 'cash', who = '', go;
+  const M = KS.METHODS.filter(m => ['cash', 'fib'].includes(m[0])), big = h('output.idt', { 'aria-live': 'polite' }), cnt = h('input', { inputMode: 'numeric', dir: 'ltr', 'aria-label': _t('ژمارەی وێنە'), onfocus: e => e.target.select(), oninput: e => { n = Math.min(999, Math.max(0, Math.floor(KS.toNum(e.target.value) || 0))); draw(1); } }), quick = h('div.idq', { role: 'group', 'aria-label': _t('ژمارەی وێنە') }), pay = h('div.seg.cseg', { role: 'group', 'aria-label': _t('شێواز') });
+  const set = x => { n = Math.min(999, Math.max(1, x)); draw(); }, draw = typing => { if (!typing) cnt.value = n; big.textContent = KS.money(n * price, 'IQD'); quick.replaceChildren(...[1, 2, 3, 4, 5, 6].map(x => h('button', { type: 'button', 'aria-pressed': String(x === n), onclick: () => set(x) }, KS.num(x)))); pay.replaceChildren(...M.map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === how), onclick: () => { how = k; draw(1); } }, l))); };
+  draw(); const day = D.today(), T = KS.can('sum') && all('sale').filter(s => s.date === day).flatMap(s => (s.items || []).filter(isId).map(i => [+i.qty || 0, i.qty * i.price]));
+  const fld = (l, x) => h('div.fld', h('label', l), x);
+  const ok = await UI.modal(_t('وێنەی مامەڵات'), h('form.idf', { onsubmit: e => { e.preventDefault(); go(); } },
+    fld(_t('ژمارەی وێنە'), h('div.idn', UI.ib('minus', _t('کەمکردنەوە'), () => set(n - 1)), cnt, UI.ib('plus', _t('زیادکردن'), () => set(n + 1)), quick)), h('p.idp', KS.money(price, 'IQD') + _t(' بۆ هەر وێنەیەک'), big),
+    fld(_t('فۆتۆگراف'), h('select', { 'aria-label': _t('فۆتۆگراف'), onchange: e => { ph = e.target.value; } }, !ph && h('option', { value: '' }, _t('هەڵبژێرە…')), R.map(r => h('option', { value: r.id, selected: r.id === ph }, r.name)))),
+    fld(_t('شێواز'), pay), fld(_t('ناوی کڕیار (ئارەزوومەندانە)'), h('input', { dir: 'auto', 'aria-label': _t('ناوی کڕیار (ئارەزوومەندانە)'), oninput: e => { who = e.target.value; } })),
+    T && T.length > 0 && h('p.mute', _t`ئەمڕۆ: ${KS.num(T.reduce((a, x) => a + x[0], 0))} وێنە، ${KS.money(T.reduce((a, x) => a + x[1], 0), 'IQD')}`), h('button.vh', { type: 'submit', tabIndex: -1 }, _t('پاشەکەوت'))),
+  c => { go = () => n < 1 ? KS.toast(_t('ژمارەی وێنە بنووسە'), 'bad') : !ph ? KS.toast(_t('فۆتۆگرافەکە هەڵبژێرە'), 'bad') : c(true); return [btn(_t('پاشگەزبوونەوە'), () => c()), btn(_t('پاشەکەوت و پارە وەرگیرا'), () => go(), 'pri')]; }, { cls: 'sm' });
+  if (!ok) return; try { localStorage.setItem('ks-idph', ph); } catch {}
+  return KS.db.tx(() => { const t = D.today(), sh = all('shoot').find(s => IDN.test(String(s.name || '').trim())), ct = sh?.people?.[0]?.contact || all('contact').find(c => IDN.test(KS.title(c).trim()))?.id || KS.db.save({ ...KS.blank('contact'), first: name }).id;
+    const s = KS.db.save({ ...KS.blank('sale'), contact: ct, ...(sh ? { shoot: sh.id } : {}), ...(who.trim() ? { name: who.trim() } : {}), date: t, staff: KS.seller() || ph, photog: ph, cur: undefined, priceList: pl?.id, sched: [], items: [{ id: KS.uid(), name, desc: pd?.desc || '', ...(pd?.code ? { code: pd.code } : {}), qty: n, price, cost: +pd?.cost || 0, order: 'given' }] });
+    const r = KS.invoice(s.id, t); KS.db.save({ ...KS.blank('payment'), dir: 'in', sale: r.id, contact: ct, date: t, time: D.now(), amount: n * price, method: how }); UI.saved(_t`${KS.num(n)} وێنەی مامەڵات تۆمار کرا: ${KS.money(n * price, 'IQD')}`); return r; }); };
 })();
