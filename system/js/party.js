@@ -1,10 +1,12 @@
-/* ئاهەنگی کارتی شێر و نێرەکەر: هەر جارە ئیفێکتێکی جیاواز و دەنگێکی کورت. هەموو دەنگەکان لێرەدا دروست دەکرێن، هیچ فایلێک دانابەزێت */
+/* ئاهەنگی کارتی شێر و نێرەکەر: هەر جارە ئیفێکتێکی جیاواز و دەنگێکی کورت. موزیکەکان لێرەدا دروست دەکرێن، چەپڵەکە تۆمارێکی ڕاستەقینەیە (assets/clap.mp3، Wikimedia Commons: Applause i، public domain) */
 'use strict';
 (() => {
 const R = (a = 1, b = 0) => b + Math.random() * (a - b), pick = L => L[Math.random() * L.length | 0], TAU = Math.PI * 2;
 
 /* ---------- دەنگ ---------- */
 const Hz = n => 440 * 2 ** ((n - 69) / 12);
+let HANDS = null, got = null;
+const load = c => got ||= fetch('assets/clap.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => c.decodeAudioData(b)).then(b => { HANDS = b; }).catch(() => { got = null; });
 /* kit: ئامێرەکان لەسەر هەر AudioContext ێک، ئەوەی تاقیکردنەوەش بەکاری دەهێنێت */
 const kit = (c, out) => {
   const buf = (sec, f) => { const n = c.sampleRate * sec | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); f(d, n, c.sampleRate); return b; };
@@ -24,8 +26,8 @@ const kit = (c, out) => {
     boom: (t, v = .55) => { noise(t, 1, v, 'lowpass', 1500, .7, 90); osc(t, 95, .7, v * .8, { to: 38 }); for (let i = 0; i < 9; i++) noise(t + .25 + R(.75), .025, v * R(.3, .1), 'highpass', 3800); },
     horn: (t, d = .55, v = .1) => { osc(t, 300, d, v, { w: 'sawtooth', to: 410, td: .12, cut: 2200, open: .8, a: .02 }); osc(t, 304, d, v * .8, { w: 'square', to: 415, td: .12, cut: 1500, a: .02 }); },
     glit: (t, v = .06) => { for (let i = 0; i < 12; i++) osc(t + i * .045, Hz(84 + [0, 4, 7, 12, 16][i % 5] + (i > 5 ? 5 : 0)), .3, v); },
-    /* چەپڵە: چەند کەسێک، هەریەکە بە خێراییەکی جیاواز */
-    clap: (t, d, v = .5, men = 16) => { const b = buf(d, (x, n, sr) => { for (let m = 0; m < men; m++) { const per = R(.3, .2), g = R(1, .35), dec = sr * R(.016, .008), end = d - R(1); for (let u = R(per); u < end; u += per * R(1.08, .92)) { const s = u * sr | 0; for (let i = 0; i < dec * 6 && s + i < n; i++) x[s + i] += R(1, -1) * g * Math.exp(-i / dec) * Math.min(1, u / .5, (d - u) / 1.2); } } }); [[1050, .9], [2100, .7]].forEach(([f, k]) => { const s = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; l.type = 'bandpass'; l.frequency.value = f; l.Q.value = .9; g.gain.value = v * k * .6; s.connect(l); l.connect(g); g.connect(out); s.start(t); }); }
+    /* چەپڵە: پارچەیەک لە تۆمارە ڕاستەقینەکە. ئەگەر دانەبەزیبێت، بێدەنگ دەمێنێتەوە */
+    clap: (t, d, v = .5) => { const b = HANDS; if (!b) return; d = Math.min(d, b.duration - .1); const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v * 1.7, t + .35); g.gain.setValueAtTime(v * 1.7, t + d - 1.4); g.gain.linearRampToValueAtTime(.0001, t + d); s.connect(g); g.connect(out); s.start(t, R(b.duration - .05 - d), d); }
   };
   return K;
 };
@@ -35,18 +37,18 @@ const SONG = {
   /* فایروۆرک: تەقینەوەکان لەگەڵ وێنەکە هاوکاتن، دواتر چەپڵە */
   fire: (K, t) => { FW.forEach((x, i) => { K.whistle(t + x - .5); K.boom(t + x, i % 2 ? .4 : .55); }); K.clap(t + 1.2, 5.2, .38); },
   confetti: (K, t) => { [0, .12].forEach(x => K.pop(t + x, .5)); K.horn(t + .25, .35); K.horn(t + .72, .75); seq((a, n, d) => K.pluck(a, n), t + 1.5, .17, [[72, 1], [76, 1], [79, 1], [84, 2], [79, 1], [84, 3]]); K.clap(t + 1.3, 4.6, .42); },
-  petal: (K, t) => { seq((a, n) => K.bell(a, n), t, .24, [[[62, 78], 1], [81, 1], [86, 1], [85, 1], [[67, 83], 1], [79, 1], [83, 2], [[69, 81], 1], [76, 1], [79, 1], [78, 1], [[62, 74], 1], [78, 1], [[81, 86], 4]]); K.clap(t + 2.6, 3.4, .22, 10); },
+  petal: (K, t) => { seq((a, n) => K.bell(a, n), t, .24, [[[62, 78], 1], [81, 1], [86, 1], [85, 1], [[67, 83], 1], [79, 1], [83, 2], [[69, 81], 1], [76, 1], [79, 1], [78, 1], [[62, 74], 1], [78, 1], [[81, 86], 4]]); K.clap(t + 2.6, 3.4, .22); },
   /* گڵا: دەف و هەڵپەڕکێ */
-  leaf: (K, t) => { const u = .19; for (let b = 0; b < 4; b++) { const s = t + b * 8 * u; [0, 3, 4].forEach(i => K.dum(s + i * u, i ? .34 : .5)); [2, 5, 6, 7].forEach(i => K.tek(s + i * u, i === 6 ? .22 : .12)); [2, 6].forEach(i => K.clap(s + i * u, .22, .5, 7)); } seq((a, n, d) => K.pluck(a, n, .17, d * 1.6 + .1), t, u, [[69, 2], [70, 1], [69, 1], [67, 2], [66, 2], [67, 1], [69, 1], [70, 1], [69, 1], [67, 2], [66, 2], [74, 2], [72, 1], [70, 1], [69, 2], [67, 2], [66, 1], [67, 1], [66, 1], [63, 1], [62, 4]]); },
+  leaf: (K, t) => { const u = .19; for (let b = 0; b < 4; b++) { const s = t + b * 8 * u; [0, 3, 4].forEach(i => K.dum(s + i * u, i ? .34 : .5)); [2, 5, 6, 7].forEach(i => K.tek(s + i * u, i === 6 ? .22 : .12)); [2, 6].forEach(i => K.tek(s + i * u, .3)); } seq((a, n, d) => K.pluck(a, n, .17, d * 1.6 + .1), t, u, [[69, 2], [70, 1], [69, 1], [67, 2], [66, 2], [67, 1], [69, 1], [70, 1], [69, 1], [67, 2], [66, 2], [74, 2], [72, 1], [70, 1], [69, 2], [67, 2], [66, 1], [67, 1], [66, 1], [63, 1], [62, 4]]); },
   star: (K, t) => { K.glit(t); seq((a, n, d) => K.brass(a, n, d + .1), t + .5, .15, [[67, 1], [67, 1], [67, 1], [[60, 72], 3], [[59, 67], 1.5], [[60, 72], 1.5], [[64, 67, 76], 6]]); K.glit(t + 2.9); K.clap(t + 2.4, 4, .4); },
   snow: (K, t) => { const u = .23; seq((a, n) => K.bell(a, n, .14), t, u, [[84, 2], [83, 1], [84, 2], [79, 1], [76, 2], [79, 1], [77, 3], [81, 2], [79, 1], [81, 2], [77, 1], [[74, 77], 2], [76, 1], [[72, 76], 5]]); seq((a, n) => K.bass(a, n, .5, .12), t, u, [[48, 3], [52, 3], [48, 3], [53, 3], [53, 3], [50, 3], [55, 3], [48, 4]]); },
-  balloon: (K, t) => { const u = .16; seq((a, n, d) => K.pluck(a, n, .2, d * 1.3), t, u, [[72, 1], [72, 1], [76, 2], [79, 2], [76, 2], [77, 1], [77, 1], [81, 2], [84, 4], [83, 1], [81, 1], [79, 2], [77, 1], [74, 1], [79, 2], [[76, 84], 4]]); seq((a, n) => K.bass(a, n), t, u, [[48, 2], [55, 2], [48, 2], [55, 2], [53, 2], [60, 2], [53, 2], [60, 2], [55, 2], [59, 2], [55, 2], [59, 2], [48, 4]]); [.9, 2.3, 4.5, 4.75].forEach(x => K.pop(t + x, .3)); K.clap(t + 2.9, 3.2, .34, 12); },
+  balloon: (K, t) => { const u = .16; seq((a, n, d) => K.pluck(a, n, .2, d * 1.3), t, u, [[72, 1], [72, 1], [76, 2], [79, 2], [76, 2], [77, 1], [77, 1], [81, 2], [84, 4], [83, 1], [81, 1], [79, 2], [77, 1], [74, 1], [79, 2], [[76, 84], 4]]); seq((a, n) => K.bass(a, n), t, u, [[48, 2], [55, 2], [48, 2], [55, 2], [53, 2], [60, 2], [53, 2], [60, 2], [55, 2], [59, 2], [55, 2], [59, 2], [48, 4]]); [.9, 2.3, 4.5, 4.75].forEach(x => K.pop(t + x, .3)); K.clap(t + 2.9, 3.2, .34); },
   gold: (K, t) => { for (let i = 0; i < 14; i++) K.bell(t + i * .11 + R(.05), pick([88, 91, 95, 96]), .05); seq((a, n, d) => K.brass(a, n, d + .06), t + .15, .16, [[[55, 67], 1.5], [[55, 67], .5], [[60, 72], 2], [[64, 76], 2], [[60, 72], 1], [[64, 76], 1], [[67, 79], 5]]); [0, 2, 4, 6].forEach(i => K.dum(t + .15 + i * .16, .36)); K.clap(t + 1.8, 4.6, .42); }
 };
 const say = (c, out, name, t) => SONG[name](kit(c, out), t);
 let ac = null, live = null, mute = false; try { mute = localStorage.getItem('ks-lnmute') === '1'; } catch {}
 const hush = () => { if (!live) return; const g = live; live = null; try { g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(0, ac.currentTime, .05); setTimeout(() => g.disconnect(), 400); } catch {} };
-const play = async (name, on) => { hush(); if (mute) return; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); const at = Date.now(); if (ac.state !== 'running') await ac.resume(); if (Date.now() - at > 1500 || !on() || mute) return; const g = ac.createGain(), z = ac.createDynamicsCompressor(); g.gain.value = .55; g.connect(z); z.connect(ac.destination); live = g; say(ac, g, name, ac.currentTime + .06); } catch {} };
+const play = async (name, on) => { hush(); if (mute) return; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); const at = Date.now(); const L = load(ac); if (ac.state !== 'running') await ac.resume(); await Promise.race([L, new Promise(f => setTimeout(f, 900))]); if (Date.now() - at > 1500 || !on() || mute) return; const g = ac.createGain(), z = ac.createDynamicsCompressor(); g.gain.value = .55; g.connect(z); z.connect(ac.destination); live = g; say(ac, g, name, ac.currentTime + .06); } catch {} };
 
 /* ---------- وێنە ---------- */
 const ROSE = ['#e8436a', '#ff7f9e', '#c81e4a', '#ffb3c4', '#fff0f3'], LEAF = ['#e07b1f', '#c9471b', '#f2b233', '#8fae3a', '#a8321f'], PAPER = ['#ffcf3f', '#ff5470', '#3fc1ff', '#7ce35a', '#c77dff', '#ff9a3c', '#ffffff'];
@@ -71,7 +73,7 @@ const FX = {
 const NAMES = Object.keys(FX); let bag = [], last = ''; try { last = localStorage.getItem('ks-lnfx') || ''; } catch {}
 const next = () => { if (!bag.length) { bag = NAMES.slice().sort(() => R() - .5); if (bag[bag.length - 1] === last) bag.reverse(); } last = bag.pop(); try { localStorage.setItem('ks-lnfx', last); } catch {} return last; };
 
-KS.party = { names: NAMES, say, get mute() { return mute; }, now: '',
+KS.party = { names: NAMES, say, load, get mute() { return mute; }, now: '',
   /* لەناو کارتەکەدا دەست پێ دەکات و کە کارتەکە لابرا خۆی دەوەستێت */
   start(box, name) { name ||= next(); this.now = name; play(name, () => box.isConnected); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const F = FX[name], cv = h('canvas.lnfx', { 'aria-hidden': 'true' }), g = cv.getContext('2d'), S = {}; cv.dataset.fx = name; box.append(cv); let w = 0, H = 0, r = 1, P = null, t = 0, was = 0;
     const size = () => { r = Math.min(devicePixelRatio || 1, 1.5); w = innerWidth; H = innerHeight; cv.width = w * r; cv.height = H * r; }; size(); addEventListener('resize', size); P = Array.from({ length: Math.round(F.n * Math.min(1, .45 + w / 2000)) }, (_, i) => F.mk(w, H, i));

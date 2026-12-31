@@ -245,3 +245,5 @@ body.app:has(#main>.lbp,#main>.lb1,#main>.calp) .topb{display:none}main.fill,mai
 .lnsc{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:4px;font-size:15px;color:#e2c79a}.lnsc b{font-size:22px;color:#ffd77e}
 @media(max-width:860px){.lntb .dsk{display:none}.lntb td,.lntb th{padding-inline:4px!important}.lntb td:first-child{width:30px}.lntb .lnp{width:26px!important;height:26px!important}.lntb .top td:nth-child(2){font-size:16px}.lntb td:nth-child(5){font-size:13px;white-space:normal!important}}
 .lnn.mys{font-size:20px!important;color:#fff0c4!important}@media(max-width:860px){.lnn.mys{font-size:16px!important}}
+.lnen{font-size:14.5px;color:#e2c79a}.lnbig.ask{font-size:clamp(26px,3.4vw,40px)}.lnbar{display:flex;gap:8px;margin:10px 0 4px}.lnbar i{width:46px;height:12px;border-radius:6px;background:#ffffff24}.lnbar .on{background:linear-gradient(#ffd77e,#f5ad35)}@container(max-width:520px){.lnen{font-size:11.5px}}@media(max-width:860px){.lionrow .lnen{font-size:12px}}
+.lnt>*{justify-self:start;max-width:100%}.lion.k-ass .lnt>*{justify-self:end}
