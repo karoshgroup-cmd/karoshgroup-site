@@ -81,6 +81,8 @@ KS.quick = (t, x) => V.add(t, x);
 /* وێنەی مامەڵات (ID Photo): ژمارە هەڵبژێرە و پاشەکەوت. فرۆش و پارەدانەکە پێکەوە تۆمار دەکرێن.
    نرخەکە لە کاڵای mhamalat ی لیستی نرخەوە دێت، ئەگەر نەبوو ٥ هەزار دینار */
 const IDN = /^mhama?lat$/i, isId = i => IDN.test(String(i.name || '').trim());
+/* زانیاریی مامەڵات بۆ لیستەکان: ژمارەی وێنەکە (وەک 4426) و چەند وێنەیە. s: فرۆش */
+KS.idInfo = s => { const L = s?.t === 'sale' ? (s.items || []).filter(isId) : []; return L.length ? { no: IDN.test(String(s.name || '').trim()) ? '' : s.name || '', n: _t`${KS.num(L.reduce((a, i) => a + (+i.qty || 0), 0))} وێنە` } : null; };
 V.idPhoto = async () => { if (!KS.can('money') || KS.me?.access === 'lim' && !KS.can('edit')) return KS.toast(_t('ڕێگەت پێ نەدراوە'), 'bad');
   const mem = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
   let pl, pd; all('priceList').some(l => (pd = (l.products || []).find(isId)) && (pl = l)); const name = pd?.name || 'mhamalat';
@@ -93,7 +95,7 @@ V.idPhoto = async () => { if (!KS.can('money') || KS.me?.access === 'lim' && !KS
   const ok = await UI.modal(_t('وێنەی مامەڵات'), h('form.idf', { onsubmit: e => { e.preventDefault(); go(); } },
     fld(_t('ژمارەی وێنە'), h('div.idn', UI.ib('minus', _t('کەمکردنەوە'), () => set(n - 1)), cnt, UI.ib('plus', _t('زیادکردن'), () => set(n + 1)), quick)), h('p.idp', KS.money(price, 'IQD') + _t(' بۆ هەر وێنەیەک'), big),
     fld(_t('فۆتۆگراف'), h('select', { 'aria-label': _t('فۆتۆگراف'), onchange: e => { ph = e.target.value; } }, !ph && h('option', { value: '' }, _t('هەڵبژێرە…')), R.map(r => h('option', { value: r.id, selected: r.id === ph }, r.name)))),
-    fld(_t('شێواز'), pay), fld(_t('ناوی کڕیار (ئارەزوومەندانە)'), h('input', { dir: 'auto', 'aria-label': _t('ناوی کڕیار (ئارەزوومەندانە)'), oninput: e => { who = e.target.value; } })),
+    fld(_t('شێواز'), pay), fld(_t('ژمارەی وێنەکە یان ناو، وەک 4426'), h('input', { dir: 'auto', 'aria-label': _t('ژمارەی وێنەکە یان ناو، وەک 4426'), oninput: e => { who = e.target.value; } })),
     T && T.length > 0 && h('p.mute', _t`ئەمڕۆ: ${KS.num(T.reduce((a, x) => a + x[0], 0))} وێنە، ${KS.money(T.reduce((a, x) => a + x[1], 0), 'IQD')}`), h('button.vh', { type: 'submit', tabIndex: -1 }, _t('پاشەکەوت'))),
   c => { go = () => n < 1 ? KS.toast(_t('ژمارەی وێنە بنووسە'), 'bad') : !ph ? KS.toast(_t('فۆتۆگرافەکە هەڵبژێرە'), 'bad') : c(true); return [btn(_t('پاشگەزبوونەوە'), () => c()), btn(_t('پاشەکەوت و پارە وەرگیرا'), () => go(), 'pri')]; }, { cls: 'sm' });
   if (!ok) return; try { localStorage.setItem('ks-idph', ph); } catch {}
