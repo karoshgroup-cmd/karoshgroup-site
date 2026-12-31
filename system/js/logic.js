@@ -233,6 +233,6 @@ KS.mergeRecs = (keep, drop, chosen) => KS.db.tx(() => { const a = get(keep), b =
 KS.usedBy = id => { const o = []; KS.db.map.forEach(r => { if (!r.del && r.id !== id && !['log', 'settings'].includes(r.t) && JSON.stringify(r).includes('"' + id + '"')) o.push(r); }); return o; };
 KS.remove = ids => KS.db.tx(() => { ids = [].concat(ids); const kids = ids.flatMap(id => [...all('log'), ...all('task'), ...all('msg')].filter(x => x.lid === id && x.status !== 'sent').map(x => x.id)); KS.db.del([...ids, ...kids]); });
 /* sum: کۆی پارە، چارت و ڕاپۆرتی دارایی. تەنیا خاوەنی ستۆدیۆ دەیبینێت */
-KS.can = p => { const m = KS.me; if (p === 'sum') return !m || m.role === 'owner'; if (!m || m.access !== 'lim') return p === 'staff' ? !m || m.access !== 'normal' : true; return p !== 'staff' && (m.privs || []).includes(p); };
-KS.privOf = t => ['sale', 'quote', 'payment', 'purchase', 'voucher', 'mileage'].includes(t) ? 'money' : t === 'contact' ? 'contacts' : KS.T[t]?.cfg || t === 'settings' ? 'prefs' : 'shoots';
+KS.can = p => { const m = KS.me; if (p === 'sum') return !m || m.role === 'owner'; if (!m || m.access !== 'lim') return p === 'staff' ? !m || m.access !== 'normal' : true; return p !== 'staff' && ((m.privs || []).includes(p) || p === 'prices' && (m.privs || []).includes('prefs')); };
+KS.privOf = t => ['sale', 'quote', 'payment', 'purchase', 'voucher', 'mileage'].includes(t) ? 'money' : t === 'contact' ? 'contacts' : ['shootType', 'priceList'].includes(t) ? 'prices' : KS.T[t]?.cfg || t === 'settings' ? 'prefs' : 'shoots';
 })();

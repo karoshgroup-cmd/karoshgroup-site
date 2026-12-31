@@ -88,7 +88,7 @@ const T = KS.T = {
     F('taxOn', _t('باج بەکار دەهێنم'), 'bool'), F('taxName', _t('ناوی باج'), 'text', { show: r => r.taxOn }), F('taxRate', _t('ڕێژەی باج ٪'), 'num', { show: r => r.taxOn }), F('taxIncl', _t('نرخەکان باجیان تێدایە'), 'bool', { show: r => r.taxOn }),
     F('invPre', _t('پێشگری ژمارەی پسوولە')), F('invNo', _t('ژمارەی پسوولەی داهاتوو'), 'num'), F('quotePre', _t('پێشگری نرخنامە')), F('quoteNo', _t('ژمارەی نرخنامەی داهاتوو'), 'num'), F('shootPre', _t('پێشگری گرتن')), F('shootNo', _t('ژمارەی گرتنی داهاتوو'), 'num')] }
 };
-KS.PRIVS = [['contacts', _t('کڕیاران')], ['shoots', _t('گرتن، ڕۆژژمێر و کار')], ['edit', _t('زیادکردن و گۆڕین')], ['money', _t('دارایی')], ['reports', _t('ڕاپۆرت و چارت')], ['prefs', _t('ڕێکخستنەکان')]];
+KS.PRIVS = [['contacts', _t('کڕیاران')], ['shoots', _t('گرتن، ڕۆژژمێر و کار')], ['edit', _t('زیادکردن و گۆڕین')], ['money', _t('دارایی')], ['reports', _t('ڕاپۆرت و چارت')], ['prefs', _t('ڕێکخستنەکان')], ['prices', _t('جۆری گرتن و لیستی نرخ')]];
 /* ناوی گرتن: یەکەم ناوی کڕیار، پاشان جۆرەکە، وەک «x's newborn». بۆ ناوی کوردی: «ناو - جۆر» */
 const TYN = [[/^new ?borns?$/i, 'newborn'], [/^weddings?$/i, 'wedding'], [/^events?\b/i, 'event']];
 KS.shootName = r => { const c = KS.db.get(r.people?.[0]?.contact), ty = KS.db.get(r.shootType)?.name?.trim(), n = c && T.contact.title(c).trim(), k = ty && (TYN.find(x => x[0].test(ty))?.[1] || ty); return n && k ? (/[a-z0-9.)]$/i.test(n) ? n + "'s " + k : n + ' - ' + k) : n || k || _t('گرتنی نوێ'); };

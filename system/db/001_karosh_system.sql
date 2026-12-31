@@ -51,12 +51,13 @@ begin
   if p_t = 'doc' and d->>'kind' in ('invoice','proposal') then k := 'sale'; end if;
   if p_t = 'inbox' and d->>'kind' in ('invoice','proposal') then k := 'sale'; end if;
   need := case when k in ('sale','quote','payment','purchase','voucher','mileage','taxReport') then 'money' when k = 'contact' then 'contacts'
-    when k in ('shoot','appointment','calitem','task','log','msg','doc','inbox') then 'shoots' when k in ('query','layout','report') then null else 'prefs' end;
+    when k in ('shoot','appointment','calitem','task','log','msg','doc','inbox') then 'shoots' when k in ('query','layout','report') then null
+    when k in ('shootType','priceList') then 'prices' else 'prefs' end;
   if w and not 'edit' = any(a.privs) then return false; end if;
   if w and p_t = 'resource' then return false; end if;
   if need is null then return true; end if;
-  if need = 'prefs' and not w then return p_t <> 'priceList' or 'money' = any(a.privs) or 'prefs' = any(a.privs); end if;
-  return need = any(a.privs);
+  if need in ('prefs','prices') and not w then return p_t <> 'priceList' or 'money' = any(a.privs) or 'prefs' = any(a.privs) or 'prices' = any(a.privs); end if;
+  return need = any(a.privs) or need = 'prices' and 'prefs' = any(a.privs);
 end $$;
 
 create function public.ks_login(p_username text, p_password text, p_device text default '') returns jsonb language plpgsql security definer set search_path = '' as $$
