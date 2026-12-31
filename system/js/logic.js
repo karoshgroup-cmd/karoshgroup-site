@@ -47,7 +47,8 @@ KS.saleState = r => { if (!r.invDate) return 'new'; const t = KS.saleTotal(r), d
 KS.SS = { new: _t('پسوولە نەکراوە'), wait: _t('چاوەڕێی پارە'), part: _t('بەشێکی دراوە'), late: _t('دواکەوتووە'), paid: _t('دراوە'), credit: _t('قەرزی کڕیار لەسەر ئێمە'), over: _t('زیادە دراوە') };
 /* دۆخی کارەکە: دانراو، لە چاپخانە، ئامادە، تەواو. تۆمارە کۆنەکان لە دۆخی بڕگەکانیانەوە دەخوێنرێنەوە */
 KS.saleSt = r => { if (r.st) return r.st; const o = (r.items || []).map(i => i.order).filter(Boolean); if (!o.length) return 'placed'; return o.every(x => x === 'given') ? 'done' : o.every(x => x === 'here' || x === 'given') ? 'ready' : !r.imp && o.every(x => x !== 'todo') ? 'lab' : 'placed'; };
-KS.setSaleSt = (id, st) => { const r = get(id), o = { placed: 'todo', lab: 'ordered', ready: 'here', done: 'given' }[st]; return KS.db.save({ ...r, st, items: (r.items || []).map(i => i.order ? { ...i, order: o } : i) }); };
+KS.saleAt = (r, st) => { const o = { placed: 'todo', lab: 'ordered', ready: 'here', done: 'given' }[st]; return { ...r, st, items: (r.items || []).map(i => i.order ? { ...i, order: o } : i) }; };
+KS.setSaleSt = (id, st) => KS.db.save(KS.saleAt(get(id), st));
 KS.dueDate = r => KS.instalments(r).find(i => i.left > 0)?.date || r.invDate;
 KS.buyState = r => KS.due(r) <= 0 ? 'paid' : (r.due || r.date) < D.today() ? 'late' : 'wait';
 KS.voucherLeft = v => KS.round((+v.value || 0) - (ix().v[v.id] || 0), v);
@@ -162,7 +163,7 @@ KS.CALC = {
   sale: [C('_name', _t('سەردێڕ'), 'text', r => KS.title(r)), C('ref', _t('ژمارەی پسوولە'), 'text', r => r.ref), C('invDate', _t('بەرواری پسوولە'), 'date', r => r.invDate), C('_state', _t('دۆخ'), 'sel', KS.saleState, { o: Object.entries(KS.SS) }), C('_st', _t('دۆخی فرۆش'), 'sel', KS.saleSt, { o: Object.entries(KS.SST) }), C('_total', _t('کۆ'), 'money', KS.saleTotal), C('_tax', _t('باج'), 'money', r => KS.totals(r).tax), C('_paid', _t('دراوە'), 'money', KS.paid), C('_due', _t('ماوە'), 'money', r => r.invDate ? KS.due(r) : 0), C('_duedate', _t('وادە'), 'date', r => r.invDate ? KS.dueDate(r) : ''), C('_profit', _t('قازانج'), 'money', r => KS.totals(r).profit), curC(), ...shootF],
   quote: [C('_name', _t('ناونیشانی تەواو'), 'text', r => KS.title(r)), C('_total', _t('کۆ'), 'money', KS.saleTotal), C('_profit', _t('قازانجی چاوەڕوانکراو'), 'money', r => KS.totals(r).profit), curC(), ...shootF],
   purchase: [curC(), C('_paid', _t('دراوە'), 'money', KS.paid), C('_due', _t('ماوە'), 'money', KS.due), ...shootF],
-  payment: [C('_who', _t('لایەن'), 'text', r => KS.payWho(r)), C('_signed', _t('بڕ بە ئاراستە'), 'money', r => r.dir === 'out' ? -r.amount : +r.amount), curC()],
+  payment: [C('_who', _t('لایەن'), 'text', r => [KS.payWho(r), KS.idInfo(KS.db.get(r.sale))?.no].filter(Boolean).join(' • ')), C('_signed', _t('بڕ بە ئاراستە'), 'money', r => r.dir === 'out' ? -r.amount : +r.amount), curC()],
   voucher: [curC(), C('_left', _t('ماوە'), 'money', KS.voucherLeft), C('_state', _t('دۆخ'), 'text', KS.voucherState)], appointment: [C('_name', _t('ناونیشانی تەواو'), 'text', r => KS.title(r))], task: [C('_link', _t('پەیوەستە بە'), 'text', r => KS.title(get(r.lid)))], msg: [], mileage: [C('_total', _t('کۆ'), 'money', r => KS.round(r.km * r.rate))]
 };
 KS.qf = t => { const c = KS.CALC[t] || [], ks = new Set(c.map(x => x.k)); return [...c.filter(x => !['_profit', '_buy'].includes(x.k) || KS.can('sum')), ...KS.fields(t).filter(f => !f.noq && !['img', 'imgs', 'list'].includes(f.f) && !ks.has(f.k))]; };
