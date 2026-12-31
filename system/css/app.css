@@ -249,3 +249,5 @@ body.app:has(#main>.lbp,#main>.lb1,#main>.calp) .topb{display:none}main.fill,mai
 .lnt>*{justify-self:start;max-width:100%}.lion.k-ass .lnt>*{justify-self:end}
 
 .lnwow{margin:6px 0 0;font-size:17px;font-weight:700;color:#ffe08a}
+
+.idf{display:grid;gap:12px}.idn{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.idn>input{width:74px;text-align:center;font-size:22px;font-weight:700;min-height:44px}.idq{display:flex;gap:6px;flex:1;min-width:220px}.idq button{flex:1;min-height:44px;border:1px solid var(--ln2);border-radius:6px;background:var(--sf);color:inherit;font:inherit;font-weight:700}.idq button[aria-pressed=true]{background:var(--ac);color:var(--aci);border-color:var(--ac)}.idp{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0}.idt{font-size:24px;font-weight:700}
