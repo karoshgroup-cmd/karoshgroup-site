@@ -2080,6 +2080,13 @@ window.KS_EN = {
 "ملیۆنێری مانگ": "Millionaire of the month",
 "ملیۆنێری ساڵ": "Millionaire of the year",
 "کە کارتی براوەکە دەکرێتەوە، لە جیاتی موزیکەکە لێ دەدرێت. تەنیا ستۆدیۆکەت گوێی لێ دەبێت.": "Plays instead of the music when the winner's card opens. Only your studio hears it.",
-"دەنگی کارتی براوەکان": "Winner card sounds"
+"دەنگی کارتی براوەکان": "Winner card sounds",
+"تەنیا خۆت شێر و نێرەکەر و ملیۆنێر دەبینیت.": "Only you see the lion, donkey and millionaire.",
+"شێر و نێرەکەر و ملیۆنێر لای هەموو ستافیش دیارن.": "All staff can see the lion, donkey and millionaire too.",
+"شێر و نێرەکەر و ملیۆنێر لای هەمووان شاردرانەوە.": "Lion, donkey and millionaire are hidden for everyone.",
+"تەنیا بۆ خۆم": "Only me",
+"بۆ من و هەموو ستاف": "Me and all staff",
+"لای هەمووان بیشارەوە": "Hide for everyone",
+"کێ شێر و نێرەکەر ببینێت": "Who sees lion and donkey"
 };
 window.KS_TOK = {"ناوی_کڕیار":"client_name","ناوی_تەواوی_کڕیار":"client_full_name","نازناوی_کڕیار":"client_title","مۆبایلی_کڕیار":"client_mobile","ئیمەیڵی_کڕیار":"client_email","ناونیشانی_کڕیار":"client_address","شاری_کڕیار":"client_city","ناوی_سەرگروپ":"group_head","ناوی_گرتن":"shoot_name","جۆری_گرتن":"shoot_type","بەرواری_گرتن":"shoot_date","کاتی_گرتن":"shoot_time","شوێنی_گرتن":"shoot_location","ژمارەی_گرتن":"shoot_number","بەستەری_گەلەری":"gallery_link","وشەی_گەلەری":"gallery_password","ڕۆژ_ماوە_بۆ_گرتن":"days_to_shoot","داواکارییەکانی_گرتن":"shoot_requests","خشتەی_ڕۆژ":"day_schedule","بەرواری_چاوپێکەوتن":"appointment_date","کاتی_چاوپێکەوتن":"appointment_time","شوێنی_چاوپێکەوتن":"appointment_location","بەستەری_چاوپێکەوتن":"appointment_link","ژمارەی_پسوولە":"invoice_number","کۆی_پسوولە":"invoice_total","بڕی_دراو":"amount_paid","بڕی_ماوە":"amount_due","قیستی_داهاتوو":"next_instalment","وادەی_پارەدان":"due_date","بڕگەکانی_پسوولە":"invoice_items","کۆی_نرخنامە":"quote_total","ژمارەی_نرخنامە":"quote_number","ناوی_کارەکەم":"business_name","مۆبایلی_کارەکەم":"business_mobile","ناونیشانی_کارەکەم":"business_address","زانیاری_پارەدان":"payment_details","بەرواری_ئەمڕۆ":"today_date","بەستەری_فۆرم":"form_link"};
