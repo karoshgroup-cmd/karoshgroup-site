@@ -295,7 +295,7 @@ body.app:has(#main>.lbp,#main>.lb1,#main>.calp) .topb{display:none}main.fill,mai
 .d-contact>.dtabs{min-height:230px}
 }
 /* ئاژەڵی 3D */
-.beast{position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--g) 38%,#0a0710) 0,#0a0710 62%,#000 100%);animation:bsin .25s ease both;outline:0}
+.beast{position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--g) 24%,#050308) 0,#050308 62%,#000 100%);animation:bsin .25s ease both;outline:0}
 .beast.out{animation:bsout .4s ease forwards;pointer-events:none}
 .bstage{position:absolute;inset:0;display:grid;place-items:center}
 .beast.hit .bstage{animation:bsshake .45s ease}
@@ -307,6 +307,7 @@ body.app:has(#main>.lbp,#main>.lb1,#main>.calp) .topb{display:none}main.fill,mai
 .bsmark{position:absolute;z-index:3;width:min(34vmin,280px);aspect-ratio:1;translate:-50% -50%;pointer-events:none;animation:bsstamp .9s ease-out forwards}
 .bsmark svg{width:100%;height:100%;fill:color-mix(in srgb,var(--g) 45%,#fff);filter:drop-shadow(0 0 18px var(--g))}
 .bsring{position:absolute;z-index:3;width:20vmin;height:20vmin;translate:-50% -50%;border-radius:50%;border:5px solid color-mix(in srgb,var(--g) 55%,#fff);opacity:0;pointer-events:none;animation:bsring .75s ease-out}
+.bsvid{width:min(100vw,150vh);max-width:none;max-height:none;aspect-ratio:16/9;mix-blend-mode:screen;filter:contrast(1.18) brightness(.97)}
 @keyframes bsin{from{opacity:0}}
 @keyframes bsout{to{opacity:0}}
 @keyframes bsspin{to{transform:rotate(360deg)}}
