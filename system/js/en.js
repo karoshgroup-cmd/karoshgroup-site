@@ -2099,6 +2099,24 @@ window.KS_EN = {
 "زۆرترین وێنەی {}. دەستخۆش!": "Most pictures of the {}. Well done!",
 "زۆرترین کڕیاری {}. دەستخۆش!": "Most customers of the {}. Well done!",
 "دوای یەکەم تۆمار دەردەکەوێت.": "Shown after the first entry.",
-"زۆرترین تۆماری {}ی داخڵ کرد. دەستخۆش!": "Entered the most records of the {}. Well done!"
+"زۆرترین تۆماری {}ی داخڵ کرد. دەستخۆش!": "Entered the most records of the {}. Well done!",
+"{} تۆمار یان زیاتر لە یەک ڕۆژدا!": "{} records or more in one day!",
+"30 تۆمار یان زیاتر (داخل کردنی موشتەری)": "30 records or more (data entry)",
+"3 مانگ": "3 months",
+"6 مانگ": "6 months",
+"ئامانجی VIP": "VIP target",
+"بەرەو VIP": "Towards VIP",
+"{} لە {} {}": "{} of {} {}",
+"گەیشتە ئاستی VIP. دەستخۆش!": "VIP level reached. Well done!",
+"{} ماوە، و {} ڕۆژ کاتی هەیە.": "{} to go, with {} days left.",
+"{} ماوە.": "{} to go.",
+"3 مانگەکە": "quarter",
+"6 مانگەکە": "half year",
+"ساڵەکە": "year",
+"ملیۆنێری 3 مانگ": "Millionaire of the quarter",
+"ملیۆنێری 6 مانگ": "Millionaire of the half year",
+"کەمترین گرتن: {}. ئارام و هێواش!": "Fewest shoots: {}. Nice and slow!",
+"مشکی هەفتە": "Mouse of the week",
+"VIP: داخل کردنی موشتەری (ڕۆژ)": "VIP: data entry (day)"
 };
 window.KS_TOK = {"ناوی_کڕیار":"client_name","ناوی_تەواوی_کڕیار":"client_full_name","نازناوی_کڕیار":"client_title","مۆبایلی_کڕیار":"client_mobile","ئیمەیڵی_کڕیار":"client_email","ناونیشانی_کڕیار":"client_address","شاری_کڕیار":"client_city","ناوی_سەرگروپ":"group_head","ناوی_گرتن":"shoot_name","جۆری_گرتن":"shoot_type","بەرواری_گرتن":"shoot_date","کاتی_گرتن":"shoot_time","شوێنی_گرتن":"shoot_location","ژمارەی_گرتن":"shoot_number","بەستەری_گەلەری":"gallery_link","وشەی_گەلەری":"gallery_password","ڕۆژ_ماوە_بۆ_گرتن":"days_to_shoot","داواکارییەکانی_گرتن":"shoot_requests","خشتەی_ڕۆژ":"day_schedule","بەرواری_چاوپێکەوتن":"appointment_date","کاتی_چاوپێکەوتن":"appointment_time","شوێنی_چاوپێکەوتن":"appointment_location","بەستەری_چاوپێکەوتن":"appointment_link","ژمارەی_پسوولە":"invoice_number","کۆی_پسوولە":"invoice_total","بڕی_دراو":"amount_paid","بڕی_ماوە":"amount_due","قیستی_داهاتوو":"next_instalment","وادەی_پارەدان":"due_date","بڕگەکانی_پسوولە":"invoice_items","کۆی_نرخنامە":"quote_total","ژمارەی_نرخنامە":"quote_number","ناوی_کارەکەم":"business_name","مۆبایلی_کارەکەم":"business_mobile","ناونیشانی_کارەکەم":"business_address","زانیاری_پارەدان":"payment_details","بەرواری_ئەمڕۆ":"today_date","بەستەری_فۆرم":"form_link"};
