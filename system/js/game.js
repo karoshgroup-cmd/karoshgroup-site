@@ -21,7 +21,7 @@ const NEED = () => V.lionKit.NEED, range = (per, d) => per === 'day' ? [d, d] : 
 const winner = (per, d) => { const [a, z] = range(per, d), b = board(a, z), wait = !b.L.length || per === 'day' && d === D.today() && V.lionKit.count(d) < NEED(); return { ...b, a, z, wait }; };
 const TITLE = { day: _t('ملیۆنێری ئەوڕۆ'), week: _t('ملیۆنێری هەفتە'), month: _t('ملیۆنێری مانگ'), year: _t('ملیۆنێری ساڵ') }, ASK = 'کێ دەبێتە ملیۆنێری ئەوڕۆ؟';
 /* هەر ماوەیەک وێنەی خۆی: تا وێنەکانی هەفتە و مانگ و ساڵ دانرێن وێنەی ڕۆژ بەکاردێت */
-const PIC = { day: 'millionaire', week: 'millionaire-week', month: 'millionaire', year: 'millionaire' };
+const PIC = { day: 'millionaire', week: 'millionaire-week', month: 'millionaire-month', year: 'millionaire' };
 const face = () => h('img.lnp.mrf', { src: 'assets/millionaire-face.webp', alt: '' });
 
 const show = (d = D.today(), per = 'day') => {
