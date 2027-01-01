@@ -258,3 +258,22 @@ body.app:has(#main>.lbp,#main>.lb1,#main>.calp) .topb{display:none}main.fill,mai
 .chrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.mbox{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:8px}.mice{font-size:64px;line-height:1.2}.mq{font-size:40px;padding:12px 28px;height:auto}.mname{font-size:30px}.mday{justify-content:center;display:flex;align-items:center;gap:12px}
 .lioncard.y-eagle{border-color:#d9a13a;background:radial-gradient(circle at 50% 0,#5a4a1c,#1a1406 65%)}.lioncard.y-dragon{border-color:#b8341f;background:radial-gradient(circle at 50% 0,#6b1c10,#170502 65%)}.ystage{perspective:800px;display:flex;justify-content:center;align-items:center;min-height:220px;padding-top:14px}.ystage>*{animation:yfly 1.4s cubic-bezier(.2,.8,.3,1.2) both,yfloat 4s ease-in-out 1.4s infinite;filter:drop-shadow(0 18px 22px #000a)}.ystage img{max-width:100%;max-height:38dvh;border-radius:14px}.yemo{font-size:150px;line-height:1.15}.yout{display:flex;flex-direction:column;align-items:center;gap:6px}.yout .chl{width:100%;color:#ffe9bd}.yout .mq{color:#2a1402;background:#ffc04d}@keyframes yfly{from{transform:translate3d(0,-60px,-700px) rotateY(-180deg);opacity:0}to{transform:none;opacity:1}}@keyframes yfloat{0%,100%{transform:translateY(0) rotateY(-14deg)}50%{transform:translateY(-12px) rotateY(14deg)}}@media(prefers-reduced-motion:reduce){.ystage>*{animation:none}}
 .findsec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin:10px 0}.findsec label{display:flex;align-items:center;gap:8px;min-height:30px;cursor:pointer}
+/* کۆنتاکت: سەرەوە بە سێ ستوون، هەتا تۆمارە بەستراوەکان شوێنی زیاتریان هەبێت */
+.d-contact{container-type:inline-size}
+.d-contact>.ins>.ig2{grid-column:2}
+.d-contact>.ins{row-gap:6px}
+.d-contact>.dtabs{min-height:340px}
+@container (min-width:720px){
+.d-contact>.ins{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr);column-gap:14px}
+.d-contact>.ins>.ig2{grid-column:3}
+.d-contact .ig .fld,.d-contact .ig .irow{grid-template-columns:96px minmax(0,1fr)}
+.d-contact .ig2 .chk.fld{padding-inline-start:0}
+.d-contact .ig select{min-width:0}
+.d-contact .ig0 :is(input,select){min-width:0;padding-inline:6px}
+}
+@container (min-width:720px) and (max-width:899px){
+.d-contact .ig .fld,.d-contact .ig .irow{grid-template-columns:76px minmax(0,1fr)}
+.d-contact .ig0 .fld:is([data-k=phone],[data-k=phone2]) select{width:72px;flex:none;padding-inline:2px}
+.d-contact .ig0 [data-k=birthday] select{padding-inline:0}
+}
+@media(max-width:860px){.d-contact>.ins>.ig2{grid-column:auto}.d-contact>.dtabs{min-height:230px}}
