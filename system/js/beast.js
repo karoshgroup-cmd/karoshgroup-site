@@ -10,6 +10,7 @@ const MARK = {
   star: '<path d="M50 0 L61 36 L100 50 L61 64 L50 100 L39 64 L0 50 L39 36Z"/><circle cx="16" cy="16" r="6"/><circle cx="85" cy="80" r="5"/><circle cx="82" cy="14" r="4"/>' };
 const src = k => `assets/3d-${k}.webp`;
 /* ئەوانەی ڤیدیۆی هۆلۆگرامی ڕاکردن و فڕینیان هەیە. ڤیدیۆکە بە fetch دەهێنرێت تا بەبێ ئینتەرنێتیش کار بکات */
+const APPLE = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg\//.test(navigator.userAgent);
 const HOLO = { lion: 1, cheetah: 1, fox: 1, eagle: 1 }, clips = {};
 const clip = k => clips[k] ||= fetch(`assets/holo-${k}.webm`).then(r => { if (r.status !== 200) throw 0; return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { delete clips[k]; throw e; });
 let ac = null, on = false;
@@ -22,9 +23,10 @@ const sound = (late = 0) => { if (KS.party?.mute) return; try { ac ||= new Audio
 KS.beast = kind => { if (KS.noBeast || !B[kind]) return Promise.resolve(); if (on) return new Promise(() => {}); on = true;
   const [glow, fx, fy, mk] = B[kind];
   return new Promise(done => {
-    let vid = HOLO[kind] && h('video.bsimg.bsvid', { muted: true, loop: true, playsInline: true, preload: 'auto' });
+    /* Safari و ئایفۆن ڤیدیۆی بێ باگراوند نازانن، لەوێ وێنەی 3D دەردەکەوێت */
+    let vid = HOLO[kind] && !APPLE && h('video.bsimg.bsvid', { muted: true, loop: true, playsInline: true, preload: 'auto' });
     if (vid) vid.muted = true;
-    let img = vid || h('img.bsimg', { src: src(kind), alt: '', style: { transformOrigin: `${fx * 100}% ${fy * 100}%` } }), flash = h('span.bsflash'), stage = h('div.bstage', h('span.bsrays'), h('span.bsfloor'), img, flash);
+    let img = vid || h('img.bsimg', { src: src(kind), alt: '', style: { transformOrigin: `${fx * 100}% ${fy * 100}%` } }), stage = h('div.bstage', img);
     const e = h('div.beast', { role: 'button', tabindex: 0, 'aria-label': _t('تێپەڕاندن'), style: { '--g': glow } }, stage), old = document.activeElement, timers = [];
     let shown = false, gone = false;
     const reveal = () => { if (shown) return; shown = true; done(); };
