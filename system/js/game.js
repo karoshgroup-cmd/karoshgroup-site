@@ -1,0 +1,49 @@
+/* ملیۆنێری ڕۆژ: ئەو ئەکاونتەی زۆرترین گرتن و فرۆشی داخڵ کردووە (کڕیار تەنیا بۆ یەکلاکردنەوەی یەکسانییە). هیچ بڕە پارەیەک پیشان نادرێت.
+   کێ داخڵی کردووە لە خانەی by ی تۆمارەکەدا هەڵدەگیرێت، بۆیە تەنیا لە دانانی ئەمەوە دەژمێردرێت */
+'use strict';
+(() => {
+const D = KS.D, UI = KS.ui, V = KS.views, all = t => KS.db.all(t), TYPES = ['contact', 'shoot', 'sale'];
+const who = () => KS.me?.username || (KS.isDemo ? 'demo' : '');
+const save = KS.db.save;
+KS.db.save = function (recs, o) {
+  const mark = r => r && TYPES.includes(r.t) && !r.del && !r.imp && who() && !(r.id && this.map.get(r.id)) ? { ...r, by: who() } : r;
+  return save.call(this, Array.isArray(recs) ? recs.map(mark) : mark(recs), o);
+};
+/* کڕیاری دووبارە و گرتنی هەڵوەشاوە و فرۆشی بەتاڵ ناژمێردرێن */
+const counts = r => r.t === 'contact' ? !!KS.title(r) && !KS.dups(r).some(i => (KS.db.get(i)?.cr || 0) < r.cr) : r.t === 'shoot' ? r.status !== 'canc' : (r.items || []).length > 0 && KS.saleTotal(r) > 0;
+let cache = null; KS.db.subs.add(() => { cache = null; });
+const data = () => { if (cache) return cache; const days = new Map(); for (const t of TYPES) for (const r of all(t)) { if (!r.by || !r.cr || !counts(r)) continue; const d = D.iso(new Date(r.cr)); if (!days.has(d)) days.set(d, new Map()); const M = days.get(d); if (!M.has(r.by)) M.set(r.by, { u: r.by, contact: 0, shoot: 0, sale: 0 }); M.get(r.by)[t]++; } return cache = days; };
+const score = p => p.shoot + p.sale, order = (x, y) => score(y) - score(x) || y.contact - x.contact;
+const board = (a, z) => { const out = new Map(); data().forEach((M, d) => { if (d < a || d > z) return; M.forEach((p, u) => { const q = out.get(u) || { u, contact: 0, shoot: 0, sale: 0 }; for (const k of TYPES) q[k] += p[k]; out.set(u, q); }); }); const L = [...out.values()].sort(order); return { L, top: L.filter(p => !order(L[0], p)) }; };
+const nameOf = u => (KS.cloud?.names?.().L || []).find(x => x[0] === u)?.[1] || (u === KS.me?.username ? KS.me.name : u === 'demo' ? _t('تۆ') : u);
+const NEED = () => V.lionKit.NEED, range = (per, d) => per === 'day' ? [d, d] : per === 'year' ? [d.slice(0, 4) + '-01-01', d.slice(0, 4) + '-12-31'] : V.lionKit.range(per, d), off = () => V.lionKit.off();
+/* وەک شێر: ئەمڕۆ ناوەکە تەنیا دوای ٥ گرتن دەردەکەوێت */
+const winner = (per, d) => { const [a, z] = range(per, d), b = board(a, z), wait = !b.L.length || per === 'day' && d === D.today() && V.lionKit.count(d) < NEED(); return { ...b, a, z, wait }; };
+const TITLE = { day: _t('ملیۆنێری ئەوڕۆ'), week: _t('ملیۆنێری هەفتە'), month: _t('ملیۆنێری مانگ'), year: _t('ملیۆنێری ساڵ') }, ASK = 'کێ دەبێتە ملیۆنێری ئەوڕۆ؟';
+/* هەر ماوەیەک وێنەی خۆی: تا وێنەکانی هەفتە و مانگ و ساڵ دانرێن وێنەی ڕۆژ بەکاردێت */
+const PIC = { day: 'millionaire', week: 'millionaire-week', month: 'millionaire-month', year: 'millionaire' };
+const face = () => h('img.lnp.mrf', { src: 'assets/millionaire-face.webp', alt: '' });
+
+const show = (d = D.today(), per = 'day') => {
+  document.querySelector('.lionov')?._x?.(); const old = document.activeElement;
+  const e = h('div.lionov', { role: 'dialog', 'aria-modal': 'true', 'aria-label': _t('ملیۆنێری ئەوڕۆ'), onclick: x => { if (x.target === e) bye(); } }), key = x => { if (x.key === 'Escape') { x.stopPropagation(); bye(); } };
+  const bye = () => { e.remove(); KS.party.stop(); removeEventListener('keydown', key, true); old?.isConnected && old.focus?.({ preventScroll: true }); }; e._x = bye;
+  const b = winner(per, d), t = D.today(), step = n => { const x = per === 'day' ? D.add(d, n) : D.add(n < 0 ? b.a : b.z, n); return x > t ? null : x; };
+  const nav = (n, l) => UI.ib(n < 0 ? 'prev' : 'next', l, () => show(step(n), per), step(n) ? '' : 'nil'), ok = UI.btn(_t('داخستن'), bye, 'pri');
+  e.append(h('div.lioncard.k-mil', h('img.lnimg', { src: `assets/${PIC[per]}.webp`, class: 'mp-' + PIC[per], alt: TITLE[per] }), h('div.lnbody',
+    h('p.lnh', face(), h('span', { dir: 'auto' }, TITLE[per])),
+    b.wait ? h('p.lnbig.ask', { dir: 'auto' }, per === 'day' && d === t ? ASK : _t('هێشتا هیچ تۆمارێک داخڵ نەکراوە.')) : [h('p.lnbig', { dir: 'auto' }, b.top.map(p => nameOf(p.u)).join(_t(' و '))),
+      h('p.lnsc', [['sale', _t('فرۆش')], ['shoot', _t('گرتن')], ['contact', _t('کڕیار')]].map(([k, l]) => h('span', h('b', KS.num(b.top[0][k])), ' ' + l)))],
+    b.wait && per === 'day' && d === t && h('p.lns', _t`دوای ${KS.num(NEED())} شووت دەردەکەوێت. تا ئێستا: ${KS.num(V.lionKit.count(t))}`),
+    h('div.lntabs', Object.entries({ day: _t('ڕۆژ'), week: _t('هەفتە'), month: _t('مانگ'), year: _t('ساڵ') }).map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(per === k), onclick: () => show(d, k) }, l))),
+    h('div.mrnav', nav(-1, _t('پێشوو')), h('span', per === 'day' ? D.fmt(b.a) : D.fmt(b.a) + ' – ' + D.fmt(b.z)), nav(1, _t('دواتر'))),
+    !b.wait && h('div.lntw', h('table.lntb', h('thead', h('tr', h('th'), h('th', _t('ناو')), h('th', _t('فرۆش')), h('th', _t('گرتن')), h('th', _t('کڕیار')))), h('tbody', b.L.slice(0, 10).map((p, i) => h('tr', { class: b.top.includes(p) ? 'top' : '' }, h('td', ['🥇', '🥈', '🥉'][i] || KS.num(i + 1)), h('td', { dir: 'auto' }, nameOf(p.u)), h('td', KS.num(p.sale)), h('td', KS.num(p.shoot)), h('td', KS.num(p.contact))))))),
+    h('div.lnbt', ok))));
+  document.body.append(e); addEventListener('keydown', key, true); if (!b.wait) { const s = (per === 'week' || per === 'month') && KS.db.get('snd-' + per); KS.party.start(e, undefined, s?.data ? s : undefined); } ok.focus({ preventScroll: true });
+};
+V.mrShow = show;
+/* لە شەودا، دوای کارتی شێر */
+V.mrAuto = () => { if (!off() && !winner('day', D.today()).wait) show(); };
+const bar = V.lionBtns; V.lionBtns = nar => { const el = bar(nar); if (el && who()) el.insertBefore(h('button.k-mil', { type: 'button', title: _t('ملیۆنێری ئەوڕۆ'), 'aria-label': _t('ملیۆنێری ئەوڕۆ'), onclick: () => show() }, face(), h('b', _t('ملیۆنێری ئەوڕۆ'))), el.querySelector('.lneye')); return el; };
+const home = V.lionHome; V.lionHome = () => { const a = home(); if (a && who() && !off()) a.querySelector('.lionrow')?.after(h('button.mrbar', { type: 'button', onclick: () => show() }, h('span.lnt', h('strong.lnn.mys', { dir: 'auto' }, ASK), h('span.lnen', _t('کێیە؟ کلیک بکە!'))))); return a; };
+})();

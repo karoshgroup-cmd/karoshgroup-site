@@ -313,6 +313,12 @@ body.app:has(#main>.lbp,#main>.lb1,#main>.calp) .topb{display:none}main.fill,mai
 .ins>.pfside{order:-1;width:180px;justify-self:center}
 :is(.d-sale,.d-quote)>.ins>.pfside{order:0;align-self:center;margin-bottom:10px}
 }
+/* ملیۆنێری ڕۆژ */
+@media(max-width:860px){.topb{gap:5px;padding-inline:8px}.topb .srch{min-width:0;padding-inline:9px}.topb .lntop.nar{gap:4px}.topb .lntop.nar button{width:36px;height:36px}.topb .lntop.nar .lnp{width:28px;height:28px}}
+.lntop .k-mil{border-color:#0d7f8c;background:linear-gradient(#c9f3f5,#6fd3da);color:#05282c}.lntop .mrf{width:23px;height:23px;border-radius:50%;object-fit:cover}.lntop.nar .mrf{width:30px;height:30px}.lnh .mrf{border-radius:50%;object-fit:cover}
+.mrbar{position:relative;display:flex;align-items:center;justify-content:flex-end;width:100%;min-height:150px;padding:14px 22px;border:1px solid #0d7f8c;border-radius:14px;overflow:hidden;cursor:pointer;color:#fff;background:linear-gradient(90deg,#0000 30%,#04343ad9 70%),url(../assets/millionaire.webp) left 35%/cover}.mrbar .lnt{display:grid;gap:4px;text-align:center;max-width:55%;text-shadow:0 2px 6px #000c}.mrbar .lnn{font-size:24px}
+@media(max-width:860px){.mrbar{min-height:190px;align-items:flex-end;justify-content:center;background:linear-gradient(#0000 45%,#04343af0 92%),url(../assets/millionaire.webp) center/cover}.mrbar .lnt{max-width:100%}.mrbar .lnn{font-size:20px}}
+.lioncard.k-mil{border-color:#0d7f8c;background:linear-gradient(#04181c,#08343b 60%,#0d5a63)}.k-mil .lnimg{object-position:62% 30%}.k-mil .lnimg.mp-millionaire-week{object-position:50% 22%}.k-mil .lnimg.mp-millionaire-month{object-position:50% 8%}.mrnav{display:flex;align-items:center;justify-content:center;gap:10px}
 /* ئاژەڵی 3D */
 .beast{position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;background:transparent;outline:0}
 .beast.out{animation:bsout .4s ease forwards;pointer-events:none}
