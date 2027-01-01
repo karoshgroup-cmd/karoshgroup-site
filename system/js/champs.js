@@ -45,10 +45,23 @@ const stats = () => { const t = D.today(), days = new Map(), P = new Map(), of =
 
 /* ---------- دیواری پاڵەوانان: هەر مانگێکی تەواوبوو. ناوەکە تەنیا کە کلیک کرا ---------- */
 const monthName = a => D.months[+a.slice(5, 7) - 1] + ' ' + KS.dig(a.slice(0, 4));
-const cert = (b, kind) => { const A = kind === 'ass'; UI.print(_t('بڕوانامە'), [h('div.cert', h('img', { src: `assets/${A ? 'donkey' : 'lion'}-month.webp`, alt: '' }), h('h1', _t('بڕوانامەی ڕێزلێنان')), h('p.ct', A ? 'نێرەکەری مانگ' : 'شێرەکەی مانگ'), h('p.cn', b.top.map(p => p.n).join(_t(' و '))), h('p.cm', monthName(b.a)), h('p.cs', KS.S().biz))], '@page{size:A4 portrait;margin:12mm}.cert{text-align:center;border:6px double #b57700;padding:14mm 10mm;min-height:245mm;box-sizing:border-box}.cert img{max-width:70%;max-height:110mm;object-fit:contain}.cert h1{font-size:34px;margin:8mm 0 2mm}.ct{font-size:24px;color:#8a5a00;margin:0}.cn{font-size:46px;font-weight:800;margin:8mm 0}.cm{font-size:22px}.cs{margin-top:14mm;font-size:18px}'); };
+const CERT = { lion: ['lion-month', 'شێرەکەی مانگ'], ass: ['donkey-month', 'نێرەکەری مانگ'], eagle: ['eagle-year', 'بازی ساڵ'], dragon: ['dragon-year', 'ئەژدیهای ساڵ'] };
+const cert = (b, kind) => { const [img, title] = CERT[kind], yr = kind === 'eagle' || kind === 'dragon'; UI.print(_t('بڕوانامە'), [h('div.cert', h('img', { src: `assets/${img}.webp`, alt: '', onerror: x => x.target.remove() }), h('h1', _t('بڕوانامەی ڕێزلێنان')), h('p.ct', title), h('p.cn', b.top.map(p => p.n).join(_t(' و '))), h('p.cm', yr ? KS.dig(b.a.slice(0, 4)) : monthName(b.a)), h('p.cs', KS.S().biz))], '@page{size:A4 portrait;margin:12mm}.cert{text-align:center;border:6px double #b57700;padding:14mm 10mm;min-height:245mm;box-sizing:border-box}.cert img{max-width:70%;max-height:110mm;object-fit:contain}.cert h1{font-size:34px;margin:8mm 0 2mm}.ct{font-size:24px;color:#8a5a00;margin:0}.cn{font-size:46px;font-weight:800;margin:8mm 0}.cm{font-size:22px}.cs{margin-top:14mm;font-size:18px}'); };
 const wallRow = a => { const cell = kind => { const c = h('span.wc'); const show = () => { const b = KS.lion(a, 'month', kind); if (!b) return c.replaceChildren(h('span.mute', '—')); c.replaceChildren(K.pic(kind), h('b', { dir: 'auto' }, b.top.map(p => p.n).join(_t(' و '))), UI.btn(_t('بڕوانامە'), () => cert(b, kind), 'mini', 'print')); };
     c.append(h('button.btn.mini.wq', { type: 'button', 'aria-label': kind === 'ass' ? 'نێرەکەر' : 'شێر', onclick: show }, K.pic(kind), '؟')); return c; };
   return h('div.wrow', h('strong', monthName(a)), cell('lion'), KS.can('money') && cell('ass')); };
+
+/* ---------- باز و ئەژدیهای ساڵ: باز بۆ گرتن و وێنە، ئەژدیها بۆ فرۆش. ناوەکە تەنیا کە کلیک کرا ---------- */
+const YR = { eagle: { i: '🦅', l: 'بازی ساڵ', k: 'lion', sub: () => _t('زۆرترین گرتن و وێنەی ساڵ') }, dragon: { i: '🐉', l: 'ئەژدیهای ساڵ', k: 'ass', sub: () => _t('زۆرترین فرۆشی ساڵ') } };
+const yearShow = (who, y = +D.today().slice(0, 4) - (D.today().slice(5, 7) === '01' ? 1 : 0)) => { const Y = YR[who], now = +D.today().slice(0, 4); document.querySelector('.lionov')?._x?.();
+  const e = h('div.lionov', { role: 'dialog', 'aria-modal': 'true', 'aria-label': Y.l + ' ' + y, onclick: x => { if (x.target === e) bye(); } }), bye = () => { e.remove(); KS.party.stop(); removeEventListener('keydown', key, true); }, key = x => { if (x.key === 'Escape') { x.preventDefault(); x.stopPropagation(); bye(); } };
+  const out = h('div.yout'), reveal = () => { const b = K.board(y + '-01-01', y + '-12-31', Y.k); if (!b) return out.replaceChildren(h('p.lns', _t('هێشتا هیچ تۆمارێک نییە.')));
+    const S = KS.can('money') ? K.sold(b.a, b.z) : new Map(), val = p => { const R = S.get(p.id) || []; return who === 'eagle' ? [_t`${KS.num(p.c)} گرتن`, KS.can('money') ? ' · ' + _t`${KS.num(K.prints(R))} وێنە` : ''] : KS.can('sum') ? [KS.money(KS.bag(R, KS.saleTotal)), ' · ', _t`${KS.num(R.length)} فرۆش`] : _t`${KS.num(R.length)} فرۆش`; };
+    out.replaceChildren(h('p.lnbig', { dir: 'auto' }, b.top.map(p => p.n).join(_t(' و '))), h('ol.chl', b.L.slice(0, 5).map((p, i) => h('li', h('span.chn', ['🥇', '🥈', '🥉'][i] || KS.num(i + 1)), h('span', { dir: 'auto' }, p.n), h('small', val(p))))), UI.btn(_t('بڕوانامە'), () => cert(b, who), 'mini', 'print')); KS.party.start(e); };
+  out.append(h('button.btn.mq', { type: 'button', 'aria-label': Y.l, onclick: reveal }, '؟'), h('p.lns', _t('کلیک بکە تا بزانیت کێیە.')));
+  const ok = UI.btn(_t('داخستن'), bye, 'pri'); e._x = bye;
+  e.append(h('div.lioncard', { class: 'yc y-' + who }, h('div.ystage', h('img', { src: `assets/${who}-year.webp`, alt: '', onerror: x => x.target.replaceWith(h('span.yemo', { 'aria-hidden': 'true' }, Y.i)) })), h('div.lnbody', h('p.lnh', h('span', { dir: 'auto' }, Y.l + ' · ' + KS.dig(y))), h('p.lns', Y.sub()), out, h('div.lnd', UI.ib('prev', _t('پێشوو'), () => yearShow(who, y - 1)), h('span', KS.dig(y)), UI.ib('next', _t('دواتر'), () => yearShow(who, y + 1), y < now ? '' : 'nil')), h('div.lnbt', ok)))); document.body.append(e); addEventListener('keydown', key, true); ok.focus({ preventScroll: true }); };
+V.yearShow = yearShow;
 
 /* ---------- پەنجەرەی پاڵەوانەکان ---------- */
 const rank = (L, val) => L.length ? h('ol.chl', L.slice(0, 10).map((p, i) => h('li', h('span.chn', ['🥇', '🥈', '🥉'][i] || KS.num(i + 1)), h('span', { dir: 'auto' }, name(p.id)), h('small', val(p))))) : UI.empty(_t('هێشتا بەش ناکات بۆ ڕیزبەندی.'));
@@ -59,11 +72,12 @@ V.champs = (first = 'cheetah', day = D.today()) => { let tab = first, per = 'wee
     : tab === 'medals' ? (L => L.length ? L.map(p => h('div.mrow', h('strong', { dir: 'auto' }, name(p.id)), h('span.meds', p.got.map(m => h('span.med', m.i + ' ' + m.l))))) : UI.empty(_t('هێشتا مەدالیا نییە.')))(stats())
     : Array.from({ length: 12 }, (_, i) => D.addM(D.today().slice(0, 8) + '01', -i - 1)).filter(a => KS.lion(a, 'month')).map(wallRow);
   const draw = () => box.replaceChildren(seg([['mouse', '🐭 ' + _t('مشک')], ['cheetah', '🐆 ' + _t('چیتا')], KS.can('money') && ['fox', '🦊 ' + _t('ڕێوی')], ['medals', '🏅 ' + _t('مەدالیاکان')], ['wall', '🏆 ' + _t('دیواری پاڵەوانان')]].filter(Boolean), tab, k => { tab = k; draw(); }), ...[body()].flat());
-  draw(); return UI.modal(_t('پاڵەوانەکانی ستۆدیۆ'), box, null, { cls: 'lg' }); };
+  draw(); const yb = h('div.chrow', ['eagle', KS.can('money') && 'dragon'].filter(Boolean).map(w => h('button.btn.chbtn', { type: 'button', onclick: () => { m.close(); yearShow(w); } }, YR[w].i + ' ' + YR[w].l + ' ؟'))); const m = UI.modal(_t('پاڵەوانەکانی ستۆدیۆ'), h('div.champout', yb, box), null, { cls: 'lg' }); return m; };
 const champBtn = (before) => h('button.btn.chbtn', { type: 'button', onclick: () => { before?.(); V.champs(); } }, '🏆 ' + _t('پاڵەوانەکان'));
 const mouseBtn = () => h('button.btn.chbtn', { type: 'button', onclick: () => V.champs('mouse') }, '🐭 ' + _t('مشکی ئەمڕۆ') + ' ؟');
+const yearBtn = w => h('button.btn.chbtn', { type: 'button', onclick: () => yearShow(w) }, YR[w].i + ' ' + YR[w].l + ' ؟');
 V.champBtn = champBtn; V.goalBar = goalBar;
-const home = V.lionHome; V.lionHome = () => { const a = home(); return a && h('div.champwrap', goalBar(), a, h('div.chrow', champBtn(), mouseBtn())); };
+const home = V.lionHome; V.lionHome = () => { const a = home(); return a && h('div.champwrap', goalBar(), a, h('div.chrow', champBtn(), mouseBtn(), yearBtn('eagle'), KS.can('money') && yearBtn('dragon'))); };
 KS.champTick = () => { if (!document.body.classList.contains('app') || K.off() || !KS.can('shoots')) return;
   document.querySelectorAll('#main .gbar').forEach(e => { if (e.dataset.sig !== done() + '/' + goal()) e.replaceWith(goalBar()); });
   if (done() >= goal() && !document.hidden && !KS.editing && !document.querySelector('.ov,.menu,.lionov,.lock')) { const d = D.today(); let was = ''; try { was = localStorage.getItem('ks-goal'); } catch {} if (was !== d) { try { localStorage.setItem('ks-goal', d); } catch { return; } cheer(); } } };
