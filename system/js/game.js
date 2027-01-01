@@ -42,10 +42,10 @@ const show = (d = D.today(), per) => {
     !b.wait && K.vipBox('mil', per, score(b.top[0]), b.z, () => show(d, per)),
     h('div.lntabs.pers', K.pers().map(k => [k, K.PL()[k]]).map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(per === k), onclick: () => show(d, k) }, l))),
     h('div.mrnav', nav(-1, _t('پێشوو')), h('span', per === 'day' ? D.fmt(b.a) : D.fmt(b.a) + ' – ' + D.fmt(b.z)), nav(1, _t('دواتر'))),
-    !b.wait && h('div.lntw', h('table.lntb', h('thead', h('tr', h('th'), h('th', _t('ناو')), h('th', _t('فرۆش')), h('th', _t('گرتن')), h('th', _t('کڕیار')))), h('tbody', b.L.slice(0, 10).map((p, i) => h('tr', { class: b.top.includes(p) ? 'top' : '' }, h('td', ['🥇', '🥈', '🥉'][i] || KS.num(i + 1)), h('td', { dir: 'auto' }, nameOf(p.u)), h('td', KS.num(p.sale)), h('td', KS.num(p.shoot)), h('td', KS.num(p.contact))))))),
+    !b.wait && h('div.lntw', h('table.lntb', h('thead', h('tr', h('th'), h('th', _t('ناو')), h('th', _t('فرۆش')), h('th', _t('گرتن')), h('th', _t('کڕیار')))), h('tbody', b.L.slice(0, 10).map((p, i) => h('tr', { class: b.top.includes(p) ? 'top' : '' }, h('td', ['🥇', '🥈', '🥉'][i] || KS.num(i + 1)), h('td', { dir: 'auto' }, nameOf(p.u), V.lionKit.badge('mil', per, score(p))), h('td', KS.num(p.sale)), h('td', KS.num(p.shoot)), h('td', KS.num(p.contact))))))),
     b.L.some(p => p.old) && h('p.lns', _t('لە تۆمارە کۆنەکاندا تەنیا فرۆش دەژمێردرێت، بەپێی ناوی ستافی سەر فرۆشەکە.')),
     h('div.lnbt', ok))));
-  document.body.append(e); addEventListener('keydown', key, true); if (!b.wait) { if (score(b.top[0]) >= K.target('mil', per)) { e.classList.add('vip'); KS.party.start(e, KS.party.grand(), K.vipTune('mil', per), 'vip'); } else { const s = (per === 'week' || per === 'month') && KS.db.get('snd-' + per); KS.party.start(e, undefined, s?.data ? s : undefined); } } ok.focus({ preventScroll: true });
+  document.body.append(e); addEventListener('keydown', key, true); if (!b.wait) { if (score(b.top[0]) >= K.target('mil', per)) { const pre = K.level('mil', per, score(b.top[0]))?.[1] === 'prest'; e.classList.add('vip'); if (pre) e.classList.add('prest'); KS.party.start(e, pre ? 'fire' : KS.party.grand(), K.vipTune('mil', per), 'vip'); } else { const s = (per === 'week' || per === 'month') && KS.db.get('snd-' + per); KS.party.start(e, undefined, s?.data ? s : undefined); } } ok.focus({ preventScroll: true });
 };
 V.mrShow = show; V.mrBoard = board; V.mrName = nameOf;
 /* لە شەودا، دوای کارتی شێر */
