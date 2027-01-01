@@ -296,6 +296,23 @@ body.app:has(#main>.lbp,#main>.lb1,#main>.calp) .topb{display:none}main.fill,mai
 .d-contact>.ins>.ig3{order:-1;width:180px;justify-self:center}
 .d-contact>.dtabs{min-height:230px}
 }
+/* هەمان وێنە لە گرتن، فرۆش و پارەدان */
+.pfside{text-align:center;min-width:0}.pfside .fld{display:block;padding:0}.pfside .fld>label:first-child{display:none}.pfside .unit{display:flex;flex-direction:column;align-items:center;gap:6px}.pfside img.thumb{width:100%;max-width:none;height:200px;object-fit:contain;background:var(--sf);border:1px solid var(--ln2);cursor:zoom-in}.pfside .unit:not(:has(img))::before{content:"👤";display:flex;align-items:center;justify-content:center;width:100%;height:160px;font-size:64px;opacity:.35;border:1px dashed var(--ln2);border-radius:6px}.pfname{display:block;margin-top:4px;overflow-wrap:anywhere}
+.det:has(>.ins>.pfside){container-type:inline-size}
+.ins:has(>.pfside){grid-template-columns:130px minmax(0,1fr)}
+.ins>.pfside{grid-column:1;grid-row:1/span 2}
+.ins:has(>.pfside)>:is(.ig0,.ig1){grid-column:2}
+@container (min-width:800px){
+.ins:has(>.pfside){grid-template-columns:170px minmax(0,1fr) 280px;column-gap:18px}
+.ins:has(>.pfside)>.pfside{grid-row:1}.ins:has(>.pfside)>.ig0{grid-column:2;grid-row:1}.ins:has(>.pfside)>.ig1{grid-column:3;grid-row:1}
+.pfside img.thumb{height:230px}
+}
+@media(max-width:860px){
+.ins:has(>.pfside){grid-template-columns:minmax(0,1fr)}
+.ins>.pfside,.ins:has(>.pfside)>:is(.ig0,.ig1){grid-column:1;grid-row:auto}
+.ins>.pfside{order:-1;width:180px;justify-self:center}
+:is(.d-sale,.d-quote)>.ins>.pfside{order:0;align-self:center;margin-bottom:10px}
+}
 /* ئاژەڵی 3D */
 .beast{position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;background:transparent;outline:0}
 .beast.out{animation:bsout .4s ease forwards;pointer-events:none}

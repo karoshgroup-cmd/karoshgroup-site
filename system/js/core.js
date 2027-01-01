@@ -1,6 +1,6 @@
 /* کارۆش سیستەم - بنەما: یارمەتیدەرەکان، بەروار، پارە، و کۆگای داتای ناو ئامێر */
 'use strict';
-const KS = window.KS = { V: '1.9.29' };
+const KS = window.KS = { V: '1.9.30' };
 KS.uid = () => { const a = crypto.getRandomValues(new Uint8Array(9)); return Date.now().toString(36) + [...a].map(x => (x % 36).toString(36)).join(''); };
 KS.token = () => [...crypto.getRandomValues(new Uint8Array(20))].map(x => x.toString(16).padStart(2, '0')).join('');
 KS.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
