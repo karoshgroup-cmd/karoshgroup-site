@@ -234,5 +234,8 @@ KS.usedBy = id => { const o = []; KS.db.map.forEach(r => { if (!r.del && r.id !=
 KS.remove = ids => KS.db.tx(() => { ids = [].concat(ids); const kids = ids.flatMap(id => [...all('log'), ...all('task'), ...all('msg')].filter(x => x.lid === id && x.status !== 'sent').map(x => x.id)); KS.db.del([...ids, ...kids]); });
 /* sum: کۆی پارە، چارت و ڕاپۆرتی دارایی. تەنیا خاوەنی ستۆدیۆ دەیبینێت */
 KS.can = p => { const m = KS.me; if (p === 'sum') return !m || m.role === 'owner'; if (!m || m.access !== 'lim') return p === 'staff' ? !m || m.access !== 'normal' : true; return p !== 'staff' && ((m.privs || []).includes(p) || p === 'prices' && (m.privs || []).includes('prefs')); };
+/* خاوەن ئەم خانانەی کڕیاری ناوێت. داتای کۆن نەسڕاوەتەوە. ناوی دووەمی کۆن دەچێتە ناو خانەی «ناو» */
+KS.OFF = ['last', 'title', 'email', 'email2', 'instagram', 'facebook', 'tiktok', 'website', 'address', 'postcode', 'country', 'job'];
+KS.oneName = r => r.last && !r.company ? { ...r, first: [r.first, r.last].filter(Boolean).join(' '), last: undefined } : r;
 KS.privOf = t => ['sale', 'quote', 'payment', 'purchase', 'voucher', 'mileage'].includes(t) ? 'money' : t === 'contact' ? 'contacts' : ['shootType', 'priceList'].includes(t) ? 'prices' : KS.T[t]?.cfg || t === 'settings' ? 'prefs' : 'shoots';
 })();
