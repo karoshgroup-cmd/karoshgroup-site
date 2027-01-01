@@ -34,7 +34,7 @@ const show = (d = D.today(), per = 'day') => {
     h('p.lnh', face(), h('span', { dir: 'auto' }, TITLE[per])),
     b.wait ? h('p.lnbig.ask', { dir: 'auto' }, per === 'day' && d === t ? ASK : _t('هێشتا هیچ تۆمارێک داخڵ نەکراوە.')) : [h('p.lnbig', { dir: 'auto' }, b.top.map(p => nameOf(p.u)).join(_t(' و '))),
       h('p.lnsc', [['sale', _t('فرۆش')], ['shoot', _t('گرتن')], ['contact', _t('کڕیار')]].map(([k, l]) => h('span', h('b', KS.num(b.top[0][k])), ' ' + l)))],
-    b.wait && per === 'day' && d === t && h('p.lns', _t`دوای ${KS.num(NEED())} شووت دەردەکەوێت. تا ئێستا: ${KS.num(V.lionKit.count(t))}`),
+    b.wait && per === 'day' && d === t && h('p.lns', V.lionKit.count(t) < NEED() ? _t`دوای ${KS.num(NEED())} شووت دەردەکەوێت. تا ئێستا: ${KS.num(V.lionKit.count(t))}` : _t('هێشتا هیچ تۆمارێک بە ناوی ئەکاونتەوە نەنووسراوە. تەنیا تۆمارە نوێیەکان دەژمێردرێن.')),
     h('div.lntabs', Object.entries({ day: _t('ڕۆژ'), week: _t('هەفتە'), month: _t('مانگ'), year: _t('ساڵ') }).map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(per === k), onclick: () => show(d, k) }, l))),
     h('div.mrnav', nav(-1, _t('پێشوو')), h('span', per === 'day' ? D.fmt(b.a) : D.fmt(b.a) + ' – ' + D.fmt(b.z)), nav(1, _t('دواتر'))),
     !b.wait && h('div.lntw', h('table.lntb', h('thead', h('tr', h('th'), h('th', _t('ناو')), h('th', _t('فرۆش')), h('th', _t('گرتن')), h('th', _t('کڕیار')))), h('tbody', b.L.slice(0, 10).map((p, i) => h('tr', { class: b.top.includes(p) ? 'top' : '' }, h('td', ['🥇', '🥈', '🥉'][i] || KS.num(i + 1)), h('td', { dir: 'auto' }, nameOf(p.u)), h('td', KS.num(p.sale)), h('td', KS.num(p.shoot)), h('td', KS.num(p.contact))))))),
