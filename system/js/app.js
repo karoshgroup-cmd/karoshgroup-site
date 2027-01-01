@@ -24,7 +24,7 @@ const draw = () => {
   let el; try { el = view(r); } catch (e) { console.error(e); el = V.page(_t('هەڵەیەک ڕوویدا'), null, h('p', _t('ئەم پەڕەیە نەکرایەوە. داتاکەت پارێزراوە.')), h('p.mute', { dir: 'ltr' }, String(e.message)), btn(_t('دووبارە'), () => KS.render())); }
   main.replaceChildren(el); main.className = 'r-' + r.replace(/-.*/, '') + (el.classList.contains('lbp') ? ' fill' : ''); main.querySelectorAll('[data-sc]').forEach(x => { if (SC[x.dataset.sc]) x.scrollTop = SC[x.dataset.sc]; }); if (inL && !KS.refocus) KS.refocus = true; main.querySelectorAll('.vl').forEach(x => x._mount(KS.moved || !same)); KS.moved = false;
   if (i >= 0 && !inL) { const p = k ? main.querySelector(`[data-k="${k}"]`) : main, n = p?.querySelectorAll(FOC)[i]; if (n && n.tagName === ae.tagName) { n.focus({ preventScroll: true }); if (sel != null) try { n.setSelectionRange(sel, sel); } catch {} } } main.querySelectorAll('.scroll').forEach((x, j) => { if (sc[j]) [x.scrollLeft, x.scrollTop] = sc[j]; }); scrollTo(0, y); main.scrollTop = my; last = r;
-  document.title = (KS.selr ? KS.title(KS.selr) : main.querySelector('h1')?.textContent || KS.S().biz) + _t(' · کارۆش سیستەم'); nav(r); bars(r); KS.lionTick();
+  document.title = (KS.selr ? KS.title(KS.selr) : main.querySelector('h1')?.textContent || KS.S().biz) + _t(' · کارۆش سیستەم'); nav(r); bars(r); KS.lionTick(); KS.champTick?.();
 };
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) KS.render(); }, 150); });
 const cur = r => { const b = r.replace(/-.*$/, ''); return r === 'tasklist' ? 'tasks' : ['contact', 'shoot', 'sale', 'quote', 'purchase', 'payment'].includes(b) && r.includes('-') ? b + 's' : r; };
