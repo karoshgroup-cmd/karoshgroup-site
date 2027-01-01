@@ -13,7 +13,7 @@ V.page = page;
 
 /* ---------- لیستی گشتی ---------- */
 const LS = KS.LS = {}; const DEFC = { contact: ['_name', 'phone', 'city', 'source', '_shoots', '_inv', '_due'], shoot: ['_name', 'date', 'time', 'shootType', 'status', 'staff', 'location', '_inv', '_paid', '_due'], sale: ['_name', 'ref', 'invDate', '_state', '_total', '_paid', '_due', '_duedate'], quote: ['_name', 'ref', 'date', 'status', '_total', '_profit'], purchase: ['name', 'cat', 'date', 'contact', 'amount', '_due'], payment: ['_who', 'date', 'dir', 'method', '_signed', 'paidIn'], voucher: ['code', 'to', 'contact', 'date', 'expiry', 'value', '_left', '_state'], task: ['name', '_link', 'due', 'cat', 'staff', 'done'], appointment: ['_name', 'apptType', 'date', 'time', 'contact', 'conf'], msg: ['contact', 'ch', 'body', 'date', 'status'], mileage: ['date', 'staff', 'shoot', 'km', 'rate', '_total'] };
-const st = t => LS[t] ??= { q: t === 'payment' && !KS.can('sum') ? 'y-td' : KS.QQ.find(q => q.on === t)?.id, s: '', cols: DEFC[t].slice(), group: [], sort: null, sel: new Set(), n: 100 };
+const st = t => LS[t] ??= { q: t === 'payment' ? 'y-td' : KS.QQ.find(q => q.on === t)?.id, s: '', cols: DEFC[t].slice(), group: [], sort: null, sel: new Set(), n: 100 };
 const moneyF = k => ['_inv', '_paid', '_due', '_quoted', '_buy', '_profit'].includes(k);
 const colsF = t => { const F = Object.fromEntries(KS.qf(t).map(f => [f.k, f])); return st(t).cols.map(k => F[k]).filter(f => f && (KS.can('money') || !moneyF(f.k))); };
 V.ls = st; V.colsF = t => colsF(t);
