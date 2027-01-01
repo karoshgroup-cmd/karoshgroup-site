@@ -45,7 +45,7 @@ const show = (d = D.today(), per = 'day') => {
     h('div.lnbt', ok))));
   document.body.append(e); addEventListener('keydown', key, true); if (!b.wait) { const s = (per === 'week' || per === 'month') && KS.db.get('snd-' + per); KS.party.start(e, undefined, s?.data ? s : undefined); } ok.focus({ preventScroll: true });
 };
-V.mrShow = show;
+V.mrShow = show; V.mrBoard = board; V.mrName = nameOf;
 /* لە شەودا، دوای کارتی شێر */
 V.mrAuto = () => { if (!off() && !winner('day', D.today()).wait) show(); };
 const bar = V.lionBtns; V.lionBtns = nar => { const el = bar(nar); if (el && who()) el.insertBefore(h('button.k-mil', { type: 'button', title: _t('ملیۆنێری ئەوڕۆ'), 'aria-label': _t('ملیۆنێری ئەوڕۆ'), onclick: () => show() }, face(), h('b', _t('ملیۆنێری ئەوڕۆ'))), el.querySelector('.lneye')); return el; };
