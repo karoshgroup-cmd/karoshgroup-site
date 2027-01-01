@@ -313,6 +313,14 @@ body.app:has(#main>.lbp,#main>.lb1,#main>.calp) .topb{display:none}main.fill,mai
 .ins>.pfside{order:-1;width:180px;justify-self:center}
 :is(.d-sale,.d-quote)>.ins>.pfside{order:0;align-self:center;margin-bottom:10px}
 }
+/* ملیۆنێری کارۆش */
+.gmbtn{flex:none;height:27px;margin-inline-start:6px;padding:0 12px;border:1px solid #1f7a4a;border-radius:14px;background:linear-gradient(#e4fbe9,#a9e8bd);color:#07351c;font-weight:700;white-space:nowrap;cursor:pointer}.gmbtn.wide{height:auto;min-height:36px;margin:0}
+.gm{display:flex;flex-direction:column;gap:12px}.gmtop{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px}
+.gmlad{list-style:none;margin:0;padding:8px;border-radius:12px;background:#0c2a1c;color:#bfe9cd;display:flex;flex-direction:column;gap:1px}.gmlad li{display:flex;gap:8px;align-items:center;padding:2px 8px;border-radius:6px;font-size:13px}.gmlad li i{width:18px;font-style:normal;opacity:.7;text-align:end}.gmlad li.big{color:#fff;font-weight:700}.gmlad li.got{background:#1f7a4a;color:#fff}.gmlad li.nx{background:#f2c14e;color:#241600;font-weight:800}
+.gmme{display:flex;flex-direction:column;gap:8px;min-width:0;text-align:center}.gmme p{margin:0}.gmsum{font-size:34px;font-weight:800}.gmsts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.gmst{border:1px solid var(--ln);border-radius:10px;padding:6px 4px;background:var(--sf)}.gmst b{display:block;font-size:20px}.gmst span{font-size:12px;color:var(--mut)}
+.gmlv{display:flex;flex-direction:column;gap:4px}.gmlv .gtr{flex:none}.gmbee{font-size:18px;font-weight:700}
+.gmtb{width:100%;border-collapse:collapse}.gmtb th,.gmtb td{padding:5px 8px;border-bottom:1px solid var(--ln);text-align:center}.gmtb td:nth-child(2){text-align:start}.gmtb tr.me{background:var(--acs)}.gmtb td.top{font-weight:800;color:var(--good)}.gmrule{font-size:12.5px;margin:0}
+@media(max-width:700px){.gmtop{grid-template-columns:minmax(0,1fr)}.gmlad{order:1}}
 /* ئاژەڵی 3D */
 .beast{position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;background:transparent;outline:0}
 .beast.out{animation:bsout .4s ease forwards;pointer-events:none}
