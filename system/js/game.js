@@ -39,7 +39,7 @@ const show = (d = D.today(), per = 'day') => {
     h('div.mrnav', nav(-1, _t('پێشوو')), h('span', per === 'day' ? D.fmt(b.a) : D.fmt(b.a) + ' – ' + D.fmt(b.z)), nav(1, _t('دواتر'))),
     !b.wait && h('div.lntw', h('table.lntb', h('thead', h('tr', h('th'), h('th', _t('ناو')), h('th', _t('فرۆش')), h('th', _t('گرتن')), h('th', _t('کڕیار')))), h('tbody', b.L.slice(0, 10).map((p, i) => h('tr', { class: b.top.includes(p) ? 'top' : '' }, h('td', ['🥇', '🥈', '🥉'][i] || KS.num(i + 1)), h('td', { dir: 'auto' }, nameOf(p.u)), h('td', KS.num(p.sale)), h('td', KS.num(p.shoot)), h('td', KS.num(p.contact))))))),
     h('div.lnbt', ok))));
-  document.body.append(e); addEventListener('keydown', key, true); if (!b.wait) KS.party.start(e); ok.focus({ preventScroll: true });
+  document.body.append(e); addEventListener('keydown', key, true); if (!b.wait) { const s = per === 'month' && KS.db.get('snd-month'); KS.party.start(e, undefined, s?.data ? s : undefined); } ok.focus({ preventScroll: true });
 };
 V.mrShow = show;
 /* لە شەودا، دوای کارتی شێر */
