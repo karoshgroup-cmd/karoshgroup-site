@@ -135,7 +135,7 @@ const pickFace = async c => {
 const avatar = c => { const f = face(c), img = f && h('img.thumb', { src: f.d, alt: KS.title(c) }), lk = lockd(c);
   if (img && f.n && V.bigPic) V.bigPic(f.s, f.n).then(u => { if (u) img.src = u; });
   if (V.scanPics) shots(c).filter(s => s.folder).slice(0, 3).forEach(s => setTimeout(V.scanPics, 50, s.id));
-  return h('div.fld.pfp', h('div.unit', img, !lk && h('button.btn', { type: 'button', onclick: () => pickFace(get(c.id)) }, f ? _t('گۆڕینی وێنە') : _t('هەڵبژاردنی وێنە')))); };
+  return h('div.fld.pfp', { 'data-watch': shots(c).filter(s => s.folder).slice(0, 3).map(s => s.id).join(' ') }, h('div.unit', img, !lk && h('button.btn', { type: 'button', onclick: () => pickFace(get(c.id)) }, f ? _t('گۆڕینی وێنە') : _t('هەڵبژاردنی وێنە')))); };
 /* هەمان وێنەی کڕیار لە گرتن، فرۆش و پارەداندا، لە هەمان شوێن (لای سەرەتا) */
 const withFace = (ins, c) => { if (c?.t === 'contact') ins.append(h('div.ig.pfside', avatar(c), h('a.pfname', { href: '#contact-' + c.id }, KS.title(c)))); return ins; };
 const DET = {
