@@ -13,14 +13,14 @@ KS.db.save = function (recs, o) {
 /* ---------- ئامانجی ڕۆژانە ---------- */
 const GOAL = 25, goal = () => +KS.S().goal || GOAL, done = () => K.count(D.today());
 const setGoal = async () => { const i = h('input', { type: 'number', min: 1, max: 999, inputMode: 'numeric', value: goal() }); if (!await UI.ask(_t('ئامانجی ڕۆژانە'), i, [[_t('پاشگەزبوونەوە'), false], [_t('پاشەکەوتکردن'), true, 'pri']])) return; const n = Math.round(+KS.undig(i.value)); if (n > 0 && n < 1000) { KS.setS({ goal: n }); KS.render(); } };
-const goalBar = () => { const n = done(), g = goal(), p = Math.min(100, Math.round(n / g * 100)); return h('div.gbar', { class: n >= g ? 'full' : '', 'data-sig': n + '/' + g }, h('b', _t('ئامانجی ئەمڕۆ')), h('span.gtr', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': g, 'aria-valuenow': Math.min(n, g) }, h('i', { style: { width: p + '%' } })), h('span.gnum', _t`${KS.num(n)} لە ${KS.num(g)} گرتن`), KS.can('sum') && UI.ib('edit', _t('گۆڕینی ئامانج'), setGoal, 'gset')); };
+const goalBar = () => { if (!K.daily()) return null; const n = done(), g = goal(), p = Math.min(100, Math.round(n / g * 100)); return h('div.gbar', { class: n >= g ? 'full' : '', 'data-sig': n + '/' + g }, h('b', _t('ئامانجی ئەمڕۆ')), h('span.gtr', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': g, 'aria-valuenow': Math.min(n, g) }, h('i', { style: { width: p + '%' } })), h('span.gnum', _t`${KS.num(n)} لە ${KS.num(g)} گرتن`), KS.can('sum') && UI.ib('edit', _t('گۆڕینی ئامانج'), setGoal, 'gset')); };
 const cheer = () => { const e = h('div.lionov', { role: 'dialog', 'aria-modal': 'true', 'aria-label': _t('ئامانجی ئەمڕۆ'), onclick: x => { if (x.target === e) bye(); } }), bye = () => { e.remove(); KS.party.stop(); }, ok = UI.btn(_t('داخستن'), bye, 'pri');
   e.append(h('div.lioncard.goalc', h('div.lnbody', h('p.gbig', '🎉'), h('p.lnbig', _t('ئامانجی ئەمڕۆ تەواو بوو!')), h('p.lns', _t`${KS.num(done())} گرتن. دەستخۆش بۆ هەموو تیمەکە!`), h('div.lnbt', ok)))); document.body.append(e); KS.party.start(e); ok.focus({ preventScroll: true }); };
 
 /* ---------- چیتا و ڕێوی ---------- */
 const phsOf = s => { const h = K.job(s), L = h ? KS.phs(h) : []; return (L.length ? L : KS.phs(s)).filter(K.staff); };
 const median = L => { const s = L.slice().sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-const MIN = { week: 3, month: 5 };
+const MIN = { week: 3, month: 5, quarter: 8, half: 12, year: 20 };
 const cheetah = per => { const [a, z] = K.range(per, D.today()), M = new Map();
   KS.db.all('sale').forEach(s => { const h = s.readyAt && K.job(s); if (!h) return; const d = D.iso(new Date(s.readyAt)); if (d < a || d > z) return; const t = D.mins(h.time || '12:00'), from = D.parse(h.date).setHours(0, 0, 0, 0) + t * 6e4, hrs = (s.readyAt - from) / 36e5; if (hrs < 0) return; phsOf(s).forEach(w => (M.get(w) || M.set(w, []).get(w)).push(hrs)); });
   return [...M].filter(([, L]) => L.length >= MIN[per]).map(([id, L]) => ({ id, v: median(L), c: L.length })).sort((x, y) => x.v - y.v); };
@@ -29,10 +29,10 @@ const fox = per => { if (!KS.can('money')) return []; const [a, z] = K.range(per
   return (B?.L || []).map(p => { const R = (S.get(p.id) || []).filter(K.job); return { id: p.id, c: p.c, bag: KS.bag(R, KS.saleTotal), v: +KS.bag(R, KS.saleTotal) / p.c }; }).filter(p => p.c >= MIN[per] && p.v > 0).sort((x, y) => y.v - x.v); };
 
 /* ---------- مشک: ئەوەی کەمترین گرتنی ڕۆژەکەی هەیە. تەنیا لەناو ئەوانەی لەو ڕۆژەدا گرتنیان هەبووە، تا ئەوەی مۆڵەت بووە نەبێتە مشک. ڕۆژانە لە NEED شووتەوە دەردەکەوێت ---------- */
-const mouse = d => { if (K.count(d) < K.NEED) return []; const L = K.board(d, d, 'lion')?.L || [], min = Math.min(...L.map(p => p.c)); return L.some(p => p.c > min) ? L.filter(p => p.c === min) : []; };
-const mouseView = (day, go) => { const t = D.today(), M = mouse(day), out = h('div.mbox'), show = () => out.replaceChildren(h('span.mice', '🐭'), h('b.mname', { dir: 'auto' }, M.map(p => p.n).join(_t(' و '))), h('p.mute', _t`کەمترین گرتنی ڕۆژەکە: ${KS.num(M[0].c)}. ئارام و هێواش!`));
+const mouse = (per, d) => { const [a, z] = K.range(per, d); if (per === 'day' && K.count(d) < K.NEED) return []; const L = K.board(a, z, 'lion')?.L || [], min = Math.min(...L.map(p => p.c)); return L.some(p => p.c > min) ? L.filter(p => p.c === min) : []; };
+const mouseView = (per, day, go) => { const t = D.today(), [a, z] = K.range(per, day), M = mouse(per, day), out = h('div.mbox'), show = () => out.replaceChildren(h('span.mice', '🐭'), h('b.mname', { dir: 'auto' }, M.map(p => p.n).join(_t(' و '))), h('p.mute', _t`کەمترین گرتن: ${KS.num(M[0].c)}. ئارام و هێواش!`));
   if (!M.length) out.replaceChildren(h('span.mice', '🐭'), UI.empty(_t('هێشتا مشک دیار نییە.'))); else out.replaceChildren(h('button.btn.mq', { type: 'button', 'aria-label': 'مشک', onclick: () => KS.beast('mouse').then(show) }, '🐭 ؟'), h('p.mute', _t('کلیک بکە تا بزانیت کێیە.')));
-  return [h('div.lnd.mday', UI.ib('prev', _t('پێشوو'), () => go(D.add(day, -1))), h('span', D.fmt(day, 1)), UI.ib('next', _t('دواتر'), () => go(D.add(day, 1)), day < t ? '' : 'nil')), out]; };
+  return [h('div.lnd.mday', UI.ib('prev', _t('پێشوو'), () => go(D.add(a, -1))), h('span', per === 'day' ? D.fmt(a, 1) : D.fmt(a) + ' - ' + D.fmt(z)), UI.ib('next', _t('دواتر'), () => go(D.add(z, 1)), z < t ? '' : 'nil')), out]; };
 
 /* ---------- مەدالیاکان ---------- */
 const MED = [['lion', '🦁', [5, 25, 100], n => _t`${KS.num(n)} جار شێر`], ['all', '🎯', [100, 500, 1000, 5000], n => _t`${KS.num(n)} گرتن`], ['day', '⚡', [10, 20], n => _t`${KS.num(n)} گرتن لە ڕۆژێکدا`], ['pics', '📸', [100, 200], n => _t`${KS.num(n)} وێنە لە ڕۆژێکدا`]];
@@ -65,20 +65,20 @@ V.yearShow = yearShow;
 
 /* ---------- پەنجەرەی پاڵەوانەکان ---------- */
 const rank = (L, val) => L.length ? h('ol.chl', L.slice(0, 10).map((p, i) => h('li', h('span.chn', ['🥇', '🥈', '🥉'][i] || KS.num(i + 1)), h('span', { dir: 'auto' }, name(p.id)), h('small', val(p))))) : UI.empty(_t('هێشتا بەش ناکات بۆ ڕیزبەندی.'));
-V.champs = (first = 'cheetah', day = D.today()) => { let tab = first, per = 'week'; const box = h('div.champs'), seg = (L, cur, on) => h('div.chtabs', L.map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === cur), onclick: () => on(k) }, l)));
-  const pers = () => seg([['week', _t('هەفتە')], ['month', _t('مانگ')]], per, k => { per = k; draw(); });
-  const body = () => tab === 'mouse' ? mouseView(day, d => { day = d; draw(); }) : tab === 'cheetah' ? [pers(), h('p.mute', _t`خێراترین لە ئامادەکردنی کار: لە کاتی گرتنەوە تا سێڵەکە دەبێتە «ئامادە». لانیکەم ${KS.num(MIN[per])} کار.`), rank(cheetah(per), p => [span(p.v), ' · ', _t`${KS.num(p.c)} کار`])]
+V.champs = (first = 'cheetah', day = D.today()) => { let tab = first, per = 'week'; if (K.daily() && first === 'mouse') per = 'day'; const box = h('div.champs'), seg = (L, cur, on) => h('div.chtabs', L.map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === cur), onclick: () => on(k) }, l)));
+  const pers = (all = tab === 'mouse') => seg(K.pers().filter(p => all || p !== 'day').map(p => [p, K.PL()[p]]), per, k => { per = k; draw(); });
+  const body = () => tab === 'mouse' ? [pers(), ...mouseView(per, day, d => { day = d; draw(); })] : tab === 'cheetah' ? [pers(), h('p.mute', _t`خێراترین لە ئامادەکردنی کار: لە کاتی گرتنەوە تا سێڵەکە دەبێتە «ئامادە». لانیکەم ${KS.num(MIN[per])} کار.`), rank(cheetah(per), p => [span(p.v), ' · ', _t`${KS.num(p.c)} کار`])]
     : tab === 'fox' ? [pers(), h('p.mute', _t`زۆرترین فرۆش بۆ هەر گرتنێک. لانیکەم ${KS.num(MIN[per])} گرتن.`), rank(fox(per), p => KS.can('sum') ? [KS.money(p.bag.map(v => v / p.c)), ' · ', _t`${KS.num(p.c)} گرتن`] : _t`${KS.num(p.c)} گرتن`)]
     : tab === 'medals' ? (L => L.length ? L.map(p => h('div.mrow', h('strong', { dir: 'auto' }, name(p.id)), h('span.meds', p.got.map(m => h('span.med', m.i + ' ' + m.l))))) : UI.empty(_t('هێشتا مەدالیا نییە.')))(stats())
     : Array.from({ length: 12 }, (_, i) => D.addM(D.today().slice(0, 8) + '01', -i - 1)).filter(a => KS.lion(a, 'month')).map(wallRow);
-  const draw = () => box.replaceChildren(seg([['mouse', '🐭 ' + _t('مشک')], ['cheetah', '🐆 ' + _t('چیتا')], KS.can('money') && ['fox', '🦊 ' + _t('ڕێوی')], ['medals', '🏅 ' + _t('مەدالیاکان')], ['wall', '🏆 ' + _t('دیواری پاڵەوانان')]].filter(Boolean), tab, k => { const a = { cheetah: 'cheetah', fox: 'fox', medals: 'trophy', wall: 'trophy' }[k]; const set = () => { tab = k; draw(); }; a ? KS.beast(a).then(set) : set(); }), ...[body()].flat());
+  const draw = () => box.replaceChildren(seg([['mouse', '🐭 ' + _t('مشک')], ['cheetah', '🐆 ' + _t('چیتا')], KS.can('money') && ['fox', '🦊 ' + _t('ڕێوی')], ['medals', '🏅 ' + _t('مەدالیاکان')], ['wall', '🏆 ' + _t('دیواری پاڵەوانان')]].filter(Boolean), tab, k => { const a = { cheetah: 'cheetah', fox: 'fox', medals: 'trophy', wall: 'trophy' }[k]; const set = () => { tab = k; if (k !== 'mouse' && per === 'day') per = 'week'; draw(); }; a ? KS.beast(a).then(set) : set(); }), ...[body()].flat());
   draw(); const yb = h('div.chrow', ['eagle', KS.can('money') && 'dragon'].filter(Boolean).map(w => h('button.btn.chbtn', { type: 'button', onclick: () => { m.close(); yearShow(w); } }, YR[w].i + ' ' + YR[w].l + ' ؟'))); const m = UI.modal(_t('پاڵەوانەکانی ستۆدیۆ'), h('div.champout', yb, box), null, { cls: 'lg' }); return m; };
 const champBtn = (before) => h('button.btn.chbtn', { type: 'button', onclick: () => { before?.(); V.champs(); } }, '🏆 ' + _t('پاڵەوانەکان'));
-const mouseBtn = () => h('button.btn.chbtn', { type: 'button', onclick: () => V.champs('mouse') }, '🐭 ' + _t('مشکی ئەمڕۆ') + ' ؟');
+const mouseBtn = () => h('button.btn.chbtn', { type: 'button', onclick: () => V.champs('mouse') }, '🐭 ' + (K.daily() ? _t('مشکی ئەمڕۆ') : _t('مشکی هەفتە')) + ' ؟');
 const yearBtn = w => h('button.btn.chbtn', { type: 'button', onclick: () => yearShow(w) }, YR[w].i + ' ' + YR[w].l + ' ؟');
 V.champBtn = champBtn; V.goalBar = goalBar;
 const home = V.lionHome; V.lionHome = () => { const a = home(); return a && h('div.champwrap', goalBar(), a, h('div.chrow', champBtn(), mouseBtn(), yearBtn('eagle'), KS.can('money') && yearBtn('dragon'))); };
-KS.champTick = () => { if (!document.body.classList.contains('app') || K.off() || !KS.can('shoots')) return;
+KS.champTick = () => { if (!document.body.classList.contains('app') || K.off() || !K.daily() || !KS.can('shoots')) return;
   document.querySelectorAll('#main .gbar').forEach(e => { if (e.dataset.sig !== done() + '/' + goal()) e.replaceWith(goalBar()); });
   if (done() >= goal() && !document.hidden && !KS.editing && !document.querySelector('.ov,.menu,.lionov,.lock')) { const d = D.today(); let was = ''; try { was = localStorage.getItem('ks-goal'); } catch {} if (was !== d) { try { localStorage.setItem('ks-goal', d); } catch { return; } cheer(); } } };
 setInterval(() => KS.champTick(), 15e3);

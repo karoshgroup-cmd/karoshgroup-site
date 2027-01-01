@@ -338,3 +338,9 @@ body.app:has(#main>.lbp,#main>.lb1,#main>.calp) .topb{display:none}main.fill,mai
 /* شێری وێنەگرتن و شێری مشتەری وەرگرتن */
 .lion.k-foto{background:linear-gradient(100deg,#15161a,#241238 60%,#46206e);border-color:#8d62c4}.lion.k-cust{background:linear-gradient(100deg,#15161a,#06282a 60%,#0b5257);border-color:#2f9aa1}.lionrow .lion:is(.k-foto,.k-cust){grid-column:span 2}.lionrow:has(.p-day.l-end) .lion:is(.k-foto,.k-cust){grid-column:auto}.k2{flex-wrap:wrap;justify-content:center}.k2 button{padding-inline:10px}
 @media(max-width:1150px){.lionrow .lion:is(.k-foto,.k-cust){grid-column:auto}}
+.lntabs.pers{flex-wrap:wrap}.lntabs.pers button{flex:1 0 auto;min-width:52px;white-space:nowrap}
+.vipb{margin:8px 0 2px;padding:8px 10px;border:1px solid #a8721f;border-radius:10px;background:#ffffff0d}.viph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.viph b{color:#ffd76a}.viph span{flex:1}.vipb .gtr{flex:none;width:100%;height:10px;margin:6px 0 4px;border-radius:5px;background:#ffffff24;overflow:hidden}.vipb .gtr i{display:block;height:100%;background:linear-gradient(90deg,#f0a020,#ffe27a)}.vipb small{color:#e2c79a}
+.vipb.on{border-color:#ffd76a;box-shadow:0 0 18px #ffc93c88}.lionov.vip .lioncard{animation:vipglow 1.4s ease-in-out infinite alternate}.lionov.vip .lnbig{background:linear-gradient(100deg,#ffe27a 30%,#fff 50%,#ffc93c 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:vipshine 2.2s linear infinite}
+@keyframes vipglow{from{box-shadow:0 0 14px #ffc93c66,0 0 0 2px #b57700}to{box-shadow:0 0 44px #ffd76add,0 0 0 3px #ffe27a}}@keyframes vipshine{to{background-position:-220% 0}}
+@media (prefers-reduced-motion:reduce){.lionov.vip .lioncard,.lionov.vip .lnbig{animation:none}}
+@media (max-width:760px){.lntabs.pers{display:grid;grid-template-columns:repeat(3,1fr)}}
