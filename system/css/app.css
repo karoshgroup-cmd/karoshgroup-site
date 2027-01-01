@@ -268,6 +268,8 @@ body.app:has(#main>.lbp,#main>.lb1,#main>.calp) .topb{display:none}main.fill,mai
 .d-contact .ig3 .fld{display:block}
 .d-contact .ig3 .fld>label:first-child{display:none}
 .d-contact .ig3 .unit{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:60vh;overflow:auto;margin-bottom:10px}
+.faces button{padding:2px;border:2px solid transparent;border-radius:6px;background:var(--sf);cursor:pointer}.faces button[aria-pressed=true]{border-color:var(--ac,#2f6f9f)}.faces img{width:100%;height:120px;object-fit:cover;border-radius:4px;display:block;object-position:50% 20%}.faces~.btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.faces~.btns>*{margin:0}
 .d-contact .ig3 img.thumb{width:100%;max-width:none;height:200px;object-fit:contain;background:var(--sf);border:1px solid var(--ln2);cursor:zoom-in}
 .d-contact .ig3 .unit:not(:has(img))::before{content:"👤";display:flex;align-items:center;justify-content:center;width:100%;height:160px;font-size:64px;opacity:.35;border:1px dashed var(--ln2);border-radius:6px}
 .d-contact .ig0 :is(input,select){min-width:0}
